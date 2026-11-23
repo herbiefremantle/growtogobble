@@ -68,15 +68,15 @@ def set_cookie(response, request, user_id):
 
 
 def current_user(request: Request):
-    """FastAPI dependency: the logged-in user's row, or a 401. Notes the day they were last active."""
+    """FastAPI dependency: the logged-in user's row, or a 401. Notes when (to the minute, UTC) they were last active."""
     uid = parse_token(request.cookies.get(COOKIE))
     if uid is not None:
         with db.connect() as conn:
             row = conn.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
             if row:
-                today = time.strftime("%Y-%m-%d")
-                if row["last_active"] != today:
-                    conn.execute("UPDATE users SET last_active = ? WHERE id = ?", (today, uid))
+                now = time.strftime("%Y-%m-%dT%H:%M:00Z", time.gmtime())
+                if row["last_active"] != now:
+                    conn.execute("UPDATE users SET last_active = ? WHERE id = ?", (now, uid))
                 return promote_if_admin_email(conn, dict(row))
     raise HTTPException(401, "Please log in")
 

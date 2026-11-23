@@ -4241,6 +4241,18 @@ async function adminPage() {
 
 function drawAdmin(data) {
   const ago = (iso) => { if (!iso) return "never"; const n = daysBetween(d(iso.slice(0, 10)), today()); return n <= 0 ? "today" : n === 1 ? "yesterday" : n + " days ago"; };
+  // Older accounts only have a date; newer ones have the time too (stored in UTC, shown in the viewer's own time).
+  const seen = (iso) => {
+    if (!iso) return "never";
+    if (iso.length <= 10) return ago(iso);
+    const t = new Date(iso), mins = Math.round((Date.now() - t) / 60000);
+    if (mins < 2) return "just now";
+    if (mins < 60) return mins + " min ago";
+    if (mins < 1440) return Math.round(mins / 60) + " h ago";
+    return ago(iso.slice(0, 10)) + ", " + t.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  };
+  const byRecent = data.users.slice().sort((a, b) => (b.last_active || "").localeCompare(a.last_active || ""));
+  const within = (days) => data.users.filter((u) => u.last_active && daysBetween(d(u.last_active.slice(0, 10)), today()) < days).length;
   view.innerHTML = `<h1>🛠️ Admin</h1>
     <div class="card ${data.on_volume ? "tint-leaf" : "tint-tomato"}"><b>${data.on_volume ? "✅ Accounts are saved safely" : "⚠️ Accounts are NOT on permanent storage"}</b>
       <p class="small" style="margin:4px 0 0">${data.on_volume ? "The database is on a Railway volume, so it survives updates and restarts."
@@ -4248,11 +4260,19 @@ function drawAdmin(data) {
     <div class="card tint-leaf"><b>💌 Invites:</b> ${data.invites.sent} sent · ${data.invites.joined} joined${data.invites.sent ? ` (${Math.round((100 * data.invites.joined) / data.invites.sent)}%)` : ""}
       ${data.users.some((u) => u.invites_sent) ? `<div class="small" style="margin-top:6px">${data.users.filter((u) => u.invites_sent).sort((a, b) => b.invites_joined - a.invites_joined || b.invites_sent - a.invites_sent)
         .map((u) => `${esc(u.name)}: ${u.invites_sent} sent, <b>${u.invites_joined} joined</b>`).join("<br>")}</div>` : ""}</div>
-    <p class="muted">${data.users.length} account${data.users.length === 1 ? "" : "s"}. People can reset their own password from the login page (by email). If that isn't set up, or they can't get the email, make a link and send it to them yourself - it works once, for 48 hours.</p>
+    <div class="card"><b>👥 Everyone, most recently active first</b>
+      <div class="small muted" style="margin:2px 0 8px">${data.users.length} account${data.users.length === 1 ? "" : "s"} · ${within(1)} active today · ${within(7)} in the last 7 days · ${within(30)} in the last 30</div>
+      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px">
+        <tr class="muted" style="text-align:left"><th style="padding:4px 8px 4px 0">Name</th><th style="padding:4px 8px">Last used</th><th style="padding:4px 0 4px 8px">Joined</th></tr>
+        ${byRecent.map((u) => `<tr style="border-top:1px solid rgba(128,128,128,.25)"><td style="padding:6px 8px 6px 0"><b>${esc(u.name)}</b><div class="small muted">${esc(u.email)}</div></td>
+          <td style="padding:6px 8px;white-space:nowrap" title="${esc(u.last_active || "")}">${seen(u.last_active)}</td>
+          <td style="padding:6px 0 6px 8px;white-space:nowrap">${fmt(u.created_at.slice(0, 10))}</td></tr>`).join("")}
+      </table></div></div>
+    <p class="muted">People can reset their own password from the login page (by email). If that isn't set up, or they can't get the email, make a link and send it to them yourself - it works once, for 48 hours.</p>
     ${data.users.map((u) => `<div class="card">
       <div class="row" style="justify-content:space-between"><div><b>${esc(u.name)}</b> ${u.is_admin ? `<span class="chip">🛠️ Admin</span>` : ""}${u.id === data.me ? ` <span class="chip grey">You</span>` : ""}
         <div class="small muted">${esc(u.email)}${u.outcode ? " · " + esc(u.outcode) : ""}</div>
-        <div class="small muted">Joined ${fmt(u.created_at.slice(0, 10))} · last active ${ago(u.last_active)} · ${u.crops} crop${u.crops === 1 ? "" : "s"} · ${u.devices ? "🔔 reminders on" : "no reminders"}</div>
+        <div class="small muted">Joined ${fmt(u.created_at.slice(0, 10))} · last active ${seen(u.last_active)} · ${u.crops} crop${u.crops === 1 ? "" : "s"} · ${u.devices ? "🔔 reminders on" : "no reminders"}</div>
         <div class="small muted">💌 sent ${u.invites_sent} invite${u.invites_sent === 1 ? "" : "s"}, ${u.invites_joined} joined</div>
         <label class="small muted" style="display:flex;gap:6px;align-items:center;margin-top:4px">Invited by
           <select data-inviter="${u.id}" style="width:auto;font-size:14px;padding:6px 8px"><option value="">nobody - signed up on their own</option>

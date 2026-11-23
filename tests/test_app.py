@@ -1,5 +1,6 @@
 from datetime import date
 
+import re
 import pytest
 from fastapi.testclient import TestClient
 
@@ -1370,3 +1371,11 @@ def test_apex_domain_redirects_to_www(client):
     assert r.headers["location"] == "https://www.growtogobble.co.uk/grow/radish?x=1"
     assert client.get("/grow/radish", headers={"host": "www.growtogobble.co.uk"}, follow_redirects=False).status_code == 200
     assert client.get("/health", follow_redirects=False).status_code == 200
+
+
+def test_admin_sees_when_each_user_last_used_the_site(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_EMAIL", "boss@example.com")
+    _join(client, "boss@example.com")
+    client.get("/api/me")
+    users = client.get("/api/admin").json()["users"]
+    assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:00Z", users[0]["last_active"])
