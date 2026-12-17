@@ -1011,12 +1011,12 @@ svg.plot .grp-tag { fill: #fff; font-weight: 800; paint-order: stroke; stroke: r
 .wp-tiles img { width: 256px; height: 256px; display: block; }
 .wp-poly { position: absolute; left: 14%; top: 104px; width: 140px; height: 120px; z-index: 1; }
 .wp-glass { position: absolute; z-index: 2; right: 18px; top: 96px; background: rgba(255, 255, 255, .18); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, .4); border-radius: 18px; padding: 10px 13px; font-weight: 700; font-size: 12.5px; line-height: 1.35; }
-.wp-glass b { display: block; font: 400 24px "Instrument Serif", serif; }
+.wp-glass b { display: block; font: 900 22px Nunito, sans-serif; }
 .wp-in { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; padding: 18px 22px 120px; max-width: 760px; margin: 0 auto; }
 .wp-nav { display: flex; justify-content: space-between; align-items: center; }
 .wp-brand { display: flex; align-items: center; gap: 9px; font: 800 17px var(--display); } .wp-brand svg { width: 32px; height: 32px; }
 .wp-login { font-weight: 700; font-size: 14px; color: #fff; text-decoration: none; background: rgba(255, 255, 255, .18); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, .35); padding: 8px 15px; border-radius: 99px; }
-.wp-in h1 { margin: auto 0 0; font: 400 clamp(46px, 13.5vw, 70px)/.98 "Instrument Serif", Georgia, serif; letter-spacing: -.02em; color: #fff; text-align: left; }
+.wp-in h1 { margin: auto 0 0; font: 900 clamp(38px, 11vw, 58px)/1.02 Nunito, var(--display), sans-serif; letter-spacing: -.02em; color: #fff; text-align: left; }
 .wp-in h1 i { color: #b9f08a; }
 .wp-in p { font: 500 16px/1.5 Figtree, sans-serif; color: rgba(255, 255, 255, .9); margin: 12px 0 0; max-width: 32em; text-align: left; }
 .wp-in p b { color: #fff; }
@@ -1026,7 +1026,7 @@ svg.plot .grp-tag { fill: #fff; font-weight: 800; paint-order: stroke; stroke: r
 .wp-video .reel { box-shadow: 0 26px 50px -22px rgba(0, 0, 0, .6); border-radius: 22px; }
 .wp-invited { font-weight: 800; color: var(--forest); margin: 14px 22px 0; text-align: center; }
 .wp-sec { padding: 38px 22px 0; max-width: 560px; margin: 0 auto; }
-.wp-sec h2 { font: 400 clamp(34px, 9vw, 44px)/1.02 "Instrument Serif", Georgia, serif; letter-spacing: -.015em; color: var(--ink); margin: 0; }
+.wp-sec h2 { font: 900 clamp(29px, 8vw, 38px)/1.08 Nunito, var(--display), sans-serif; letter-spacing: -.015em; color: var(--ink); margin: 0; }
 .wp-sec h2 i { color: var(--forest); }
 .wp-lead { color: var(--muted); line-height: 1.55; margin: 10px 0 0; font-size: 15.5px; }
 .wp-tl { margin-top: 24px; position: relative; padding-left: 30px; display: grid; gap: 22px; }
@@ -1040,3 +1040,4 @@ svg.plot .grp-tag { fill: #fff; font-weight: 800; paint-order: stroke; stroke: r
 .wp-go { flex: 1; background: var(--ink); color: var(--bg); text-align: center; padding: 15px; border-radius: 99px; font-weight: 800; font-size: 16px; text-decoration: none; box-shadow: 0 10px 26px -8px rgba(0, 0, 0, .5); }
 .wp-in2 { background: var(--card); border: 1.5px solid var(--ink); color: var(--ink); padding: 15px 18px; border-radius: 99px; font-weight: 700; font-size: 14px; text-decoration: none; }
 .wp-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; object-position: 50% 28%; }
+.wp-in h1 i, .wp-sec h2 i { font-style: normal; }
