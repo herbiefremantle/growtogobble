@@ -245,28 +245,50 @@ function render() {
 
 // ---- logged out ------------------------------------------------------------------------------------
 
+// The front page: a real satellite photo of an allotment with the plot outlined, the 30-second video overlapping its
+// edge (so it's on screen straight away), then how it works and what you get. Sign-up stays at the bottom of the screen.
+const WELCOME_TILES = [259830, 168781];  // a public allotment site in Leeds, as in the video (Esri imagery, credited)
 function welcome() {
+  const tiles = [0, 1, 2].flatMap((y) => [0, 1, 2].map((x) => `<img alt="" src="${esriTile(19, WELCOME_TILES[0] + x, WELCOME_TILES[1] + y)}">`)).join("");
   view.innerHTML = `
-  <section class="hero">
-    <div class="hero-mark" aria-hidden="true">${LOGO}</div>
-    <h1 class="hero-title">Grow to <span class="g">Gobble</span></h1>
-    <p class="hero-sub">Grow the food <b>you</b> love to eat. We tell you what to do and when, step by step, from the first seed to your plate.</p>
-    <div class="reel-wrap">${reelHtml()}</div>
-    <p id="invited" hidden style="font-weight:800;color:var(--forest);margin:0 0 12px"></p>
-    <div class="stack" style="max-width:360px;margin:0 auto">
-      <a class="btn primary wide" href="#/join">Start growing - it's free</a>
-      <a class="btn wide" href="#/login">I already have an account</a>
-      <button class="btn ghost wide" id="share-app">📤 Share Grow to Gobble</button>
-      <div id="share-out"></div>
-    </div>
-  </section>
-  <div class="card tint-sun" style="margin-top:24px">
-    <h3>🧒 Simple enough for a 10-year-old</h3>
-    <p class="muted" style="margin:0">Every job is a short list of steps with pictures. Tick them off, earn badges and eat what you grow.</p>
-  </div>
-  <div class="card tint-leaf"><h3>📦 No digging needed</h3><p class="muted" style="margin:0">Build a no-dig bed with cardboard and compost, or grow in pots on a patio.</p></div>
-  <div class="card tint-sky"><h3>🔔 We'll remind you</h3><p class="muted" style="margin:0">Your phone gets a nudge when it's time to sow, plant, water, pick and protect from frost, with dates for where you live.</p></div>
-  ${legalLinks()}`;
+  <div class="wp">
+    <section class="wp-hero">
+      <div class="wp-sat" aria-hidden="true"><div class="wp-tiles">${tiles}</div></div>
+      <svg class="wp-poly" viewBox="0 0 150 130" aria-hidden="true"><polygon points="14,6 134,16 120,120 2,108" fill="#f2b01e" fill-opacity=".2" stroke="#f2d27a" stroke-width="3" stroke-dasharray="9 6"/></svg>
+      <div class="wp-glass" aria-hidden="true"><b>13 × 29 m</b>your plot, to scale</div>
+      <div class="wp-in">
+        <div class="wp-nav"><span class="wp-brand">${LOGO}<span>Grow to Gobble</span></span><a class="wp-login" href="#/login">Log in</a></div>
+        <h1>Your garden, <i>planned.</i></h1>
+        <p>Grow the food <b>you</b> love to eat. We tell you what to do and when, step by step, from the first seed to your plate.</p>
+      </div>
+      <span class="wp-attr">Imagery © Esri</span>
+    </section>
+    <div class="wp-video">${reelHtml()}</div>
+    <p id="invited" class="wp-invited" hidden></p>
+    <section class="wp-sec">
+      <h2>From postcode to <i>plate</i></h2>
+      <p class="wp-lead">Free, made for UK growers, and simple enough for a 10-year-old.</p>
+      <div class="wp-tl">
+        <div><h3>Find your plot</h3><p>Type your postcode and trace your garden or allotment on the satellite map.</p></div>
+        <div><h3>Fill your beds</h3><p>Pick your veg. We check it fits and cost the seeds.</p></div>
+        <div><h3>Follow the jobs</h3><p>One small job at a time, with a nudge when it's time. Then pick and eat.</p></div>
+      </div>
+    </section>
+    <section class="wp-sec">
+      <h2>Everything you <i>need</i></h2>
+      <div class="wp-feat">
+        <div><span>📅</span><div><h3>Dates for where you live</h3><p>What to sow, plant and pick - and when.</p></div></div>
+        <div><span>💷</span><div><h3>Seeds costed up front</h3><p>Know the bill before you shop.</p></div></div>
+        <div><span>🔨</span><div><h3>Build it, step by step</h3><p>Raised beds, wigwams and cold frames, with what to buy and what it costs.</p></div></div>
+        <div><span>🔔</span><div><h3>Gentle reminders</h3><p>Your phone gets a nudge to sow, plant, water, pick and protect from frost.</p></div></div>
+        <div><span>🧒</span><div><h3>Simple enough for a 10-year-old</h3><p>Every job is a short list of steps with pictures. Tick them off, earn badges and eat what you grow.</p></div></div>
+        <div><span>📦</span><div><h3>No digging needed</h3><p>Build a no-dig bed with cardboard and compost, or grow in pots on a patio.</p></div></div>
+      </div>
+    </section>
+    <div class="wp-share"><button class="btn ghost" id="share-app">📤 Share Grow to Gobble</button><div id="share-out"></div></div>
+    ${legalLinks()}
+    <div class="wp-bar"><a class="wp-go" href="#/join">Start growing - it's free</a><a class="wp-in2" href="#/login">Log in</a></div>
+  </div>`;
   $("#share-app").onclick = () => shareApp($("#share-out"));
   showInviter($("#invited"));
   wireReel();

@@ -50,7 +50,7 @@ your jobs, so don't share it.</li>
 <li><b>Railway</b> hosts the app and its database.</li>
 <li><b>postcodes.io</b> is asked for the location of your postcode district (nothing else is sent).</li>
 <li><b>Open-Meteo</b> is sent that rough location to give frost, heat and dry-spell warnings.</li>
-<li><b>Esri</b> supplies the satellite map pictures when you use the map. Like any website that loads images, it can see
+<li><b>Esri</b> supplies the satellite pictures on our front page and when you use the map. Like any website that loads images, it can see
 your device's internet address and the part of the map you look at. Your garden plan isn't sent to it.</li>
 <li><b>Google Fonts</b> and <b>cdnjs (Cloudflare)</b> supply the app's text style and map software, so they can see your
 device's internet address too.</li>
