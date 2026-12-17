@@ -245,12 +245,12 @@ function render() {
 
 // ---- logged out ------------------------------------------------------------------------------------
 
-// The front page: a drawn 3D picture of a planned veg garden, the 30-second video overlapping its edge (so it's on screen straight away), then how it works and what you get. Sign-up stays at the bottom of the screen.
+// The front page: a photo of a planned veg garden, the 30-second video overlapping its edge (so it's on screen straight away), then how it works and what you get. Sign-up stays at the bottom of the screen.
 function welcome() {
   view.innerHTML = `
   <div class="wp">
     <section class="wp-hero">
-      <div class="wp-sat">${BUILD3D.hero()}</div>
+      <img class="wp-art" src="/static/hero-garden-800.jpg" srcset="/static/hero-garden-800.jpg 780w, /static/hero-garden-1400.jpg 1300w" sizes="(max-width: 760px) 100vw, 760px" width="780" height="968" alt="A neat vegetable garden at sunset: timber raised beds of carrots, lettuce, onions and tomatoes, a bean wigwam, a cold frame, a shed and a compost bin" fetchpriority="high">
       <div class="wp-in">
         <div class="wp-nav"><span class="wp-brand">${LOGO}<span>Grow to Gobble</span></span><a class="wp-login" href="#/login">Log in</a></div>
         <h1>Your veg garden, <i>planned.</i></h1>

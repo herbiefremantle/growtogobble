@@ -1039,4 +1039,4 @@ svg.plot .grp-tag { fill: #fff; font-weight: 800; paint-order: stroke; stroke: r
 .wp-bar { position: sticky; bottom: 0; z-index: 5; margin-top: 26px; padding: 26px 16px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 40%); display: flex; gap: 10px; max-width: 560px; margin-left: auto; margin-right: auto; }
 .wp-go { flex: 1; background: var(--ink); color: var(--bg); text-align: center; padding: 15px; border-radius: 99px; font-weight: 800; font-size: 16px; text-decoration: none; box-shadow: 0 10px 26px -8px rgba(0, 0, 0, .5); }
 .wp-in2 { background: var(--card); border: 1.5px solid var(--ink); color: var(--ink); padding: 15px 18px; border-radius: 99px; font-weight: 700; font-size: 14px; text-decoration: none; }
-.wp-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.wp-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; object-position: 50% 28%; }
