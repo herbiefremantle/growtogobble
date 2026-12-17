@@ -457,6 +457,13 @@ document.addEventListener("click", async (e) => {
 // Drawn here (no video files): SVG with its own timeline, looping every CLIP_S seconds. Times are fractions of the loop.
 let CLIP_S = 10;
 const CLIP_LEN = { trace_plot: 15, real_map: 15, sat_veg: 18 };
+// The zoom from the neighbourhood down to the plot, kept sharp all the way: three levels of satellite detail (zoom 17, 18
+// then 19), each shown only while it's at about its natural size, fading from one to the next as the picture zooms in.
+function zoomMap() {
+  const scale = `<animateTransform attributeName="transform" type="scale" values="1;1;6;6" keyTimes="0;0.14;0.24;1" dur="${CLIP_S}s" repeatCount="indefinite"/>`;
+  const layer = (z, T, fx, fy, fade) => `<g${fade ? ` opacity="0">${anim("opacity", "0;0;1;1", `0;${fade[0]};${fade[1]};1`)}` : ">"}<g transform="translate(160 91)"><g>${scale}<g transform="translate(-160 -91)">${satLayer(z, REAL.cx / 2 ** (19 - z), REAL.cy / 2 ** (19 - z), T, fx, fy)}</g></g></g></g>`;
+  return layer(17, 128, 160, 91) + layer(18, 64, 125, 72, [0.146, 0.152]) + layer(19, 32, 70, 40, [0.168, 0.176]);
+}
 const realTree = (q) => { const [tx, ty] = q(0.72, 0.14); return `<circle cx="${tx}" cy="${ty}" r="7" class="clip-tree"/><text x="${tx}" y="${ty + 3}" text-anchor="middle" font-size="8">🍎</text>`; };
 // The real-map demo: a public allotment site in Leeds (St Anne's Road, LS6 3NZ) - live satellite tiles, shown not stored.
 // Centre in zoom-19 tile units, and one real plot's corners in the demo's own units (lined up by eye; about 13 x 29 m).
@@ -469,10 +476,10 @@ function realGeo() {
   const bed = (i, cls = "clip-bed", inset = 0) => quad(0.1 + i * 0.22 + inset, 0.3 + inset, 0.26 + i * 0.22 - inset, 0.82 - inset, cls);
   return { P, per, q, quad, bed, bedAt: (i, v = 0.56) => q(0.18 + i * 0.22, v) };
 }
-function satLayer(z, cx, cy, T = 128) {  // tiles covering the 320 x 182 frame, centred on (cx, cy) in zoom-z tile units
+function satLayer(z, cx, cy, T = 128, fx = 160, fy = 91) {  // tiles covering fx x fy either side of (cx, cy) - the 320 x 182 frame by default - in zoom-z tile units
   const out = [];
-  for (let x = Math.floor(cx - 160 / T); x <= Math.floor(cx + 160 / T); x++)
-    for (let y = Math.floor(cy - 91 / T); y <= Math.floor(cy + 91 / T); y++)
+  for (let x = Math.floor(cx - fx / T); x <= Math.floor(cx + fx / T); x++)
+    for (let y = Math.floor(cy - fy / T); y <= Math.floor(cy + fy / T); y++)
       out.push(`<image href="${esriTile(z, x, y)}" x="${(160 + (x - cx) * T).toFixed(1)}" y="${(91 + (y - cy) * T).toFixed(1)}" width="${T + 0.5}" height="${T + 0.5}" preserveAspectRatio="none"/>`);
   return out.join("");
 }  // seconds, where a demo needs longer than 10
@@ -557,8 +564,7 @@ const CLIPS = {
     return clipSvg("A real example: finding an allotment by postcode on the satellite map, outlining a plot and adding to it", `
       <clipPath id="rm-frame"><rect x="0" y="0" width="320" height="182"/></clipPath>
       <g clip-path="url(#rm-frame)">
-        <g>${anim("opacity", "1;1;0;0", "0;0.23;0.26;1")}<g transform="translate(160 91)"><g><animateTransform attributeName="transform" type="scale" values="1;1;6;6" keyTimes="0;0.14;0.24;1" dur="${CLIP_S}s" repeatCount="indefinite"/><g transform="translate(-160 -91)">${satLayer(17, REAL.cx / 4, REAL.cy / 4)}</g></g></g></g>
-        <g opacity="0">${anim("opacity", "0;0;1;1", "0;0.23;0.26;1")}${satLayer(19, REAL.cx, REAL.cy, 192)}</g>
+        ${zoomMap()}
       </g>
       <text x="314" y="178" text-anchor="end" class="clip-attr">Imagery © Esri</text>
       <g opacity="0">${during(0, 0.15)}<rect x="40" y="14" width="240" height="30" rx="15" class="clip-card"/><text x="58" y="34" class="clip-t">🔍</text>
