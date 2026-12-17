@@ -309,15 +309,27 @@ function legalLinks() {
   return `<p class="small muted" style="text-align:center;margin:24px 0 8px"><a href="/grow" target="_blank" rel="noopener">Plant guides</a> · <a href="/build" target="_blank" rel="noopener">Build it guides</a> · <a href="/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="/terms" target="_blank" rel="noopener">Terms</a> · <a href="/affiliate-disclosure" target="_blank" rel="noopener">Affiliate disclosure</a></p>`;
 }
 
+// Log in, join and password pages share the front page's look: the garden photo along the top with the logo and a big
+// friendly title, and the form card overlapping the photo.
+function authPage({ title, sub = "", nav = "", foot = "" }, form) {
+  return `<div class="wp wp-auth">
+    <section class="wp-hero wp-hero-sm">
+      <img class="wp-art" src="/static/hero-garden-800.jpg" srcset="/static/hero-garden-800.jpg 780w, /static/hero-garden-1400.jpg 1300w" sizes="(max-width: 760px) 100vw, 760px" width="780" height="968" alt="">
+      <div class="wp-in"><div class="wp-nav"><a class="wp-brand" href="#/welcome">${LOGO}<span>Grow to Gobble</span></a>${nav}</div>
+        <h1>${title}</h1>${sub}</div>
+    </section>
+    <div class="wp-formwrap">${form}</div>
+    <div class="wp-foot">${foot}</div>
+  </div>`;
+}
 function loginPage() {
-  view.innerHTML = `<div class="auth-card"><div class="hero" style="padding-bottom:0"><div class="big">🧑‍🌾</div><h1>Welcome back</h1></div>
-  <form class="card" id="f">
+  view.innerHTML = authPage({ title: "Welcome back", sub: "<p>Pick up where you left off.</p>", nav: `<a class="wp-login" href="#/join">Join free</a>`,
+    foot: `<a href="#/join">New here? Make an account</a><a href="#/forgot">Forgotten your password?</a>` }, `<form class="card" id="f">
     <label class="field" for="email">Email</label><input id="email" type="email" autocomplete="email" required>
     <label class="field" for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
     <div id="err"></div>
     <button class="btn primary wide" style="margin-top:16px">Log in</button>
-  </form><p class="small muted" style="text-align:center"><a href="#/join">New here? Make an account</a></p>
-  <p class="small muted" style="text-align:center"><a href="#/forgot">Forgotten your password?</a></p></div>`;
+  </form>`);
   $("#f").onsubmit = async (e) => {
     e.preventDefault();
     try { S.me = await api("POST", "/api/login", { email: $("#email").value, password: $("#pw").value }); await boot(); }
@@ -327,8 +339,8 @@ function loginPage() {
 
 function joinPage() {
   const invite = inviteCode();
-  view.innerHTML = `<div class="auth-card"><div class="hero" style="padding-bottom:0"><div class="big">🌱</div><h1>Let's get growing</h1><p id="invited" style="margin:0;font-weight:800;color:var(--forest)"></p></div>
-  <form class="card" id="f">
+  view.innerHTML = authPage({ title: "Let's get growing", sub: `<p>Free, and it only takes a minute.</p><p id="invited" class="wp-invited-hero" hidden></p>`, nav: `<a class="wp-login" href="#/login">Log in</a>`,
+    foot: `<a href="#/login">Already have an account? Log in</a><span>By creating an account you agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</span>` }, `<form class="card" id="f">
     <label class="field" for="name">Your first name</label><input id="name" type="text" autocomplete="given-name" maxlength="40" required>
     <label class="field" for="email">Email</label><input id="email" type="email" autocomplete="email" required>
     <label class="field" for="pw">Password <span class="muted small">(8 or more letters)</span></label><input id="pw" type="password" autocomplete="new-password" minlength="8" required>
@@ -337,8 +349,7 @@ function joinPage() {
     <label class="check"><input type="checkbox" id="age"> <span>I'm 13 or older, <b>or</b> a grown-up is setting this up with me.</span></label>
     <div id="err"></div>
     <button class="btn primary wide" style="margin-top:16px">Create my garden</button>
-  </form><p class="small muted" style="text-align:center"><a href="#/login">Already have an account? Log in</a></p>
-  <p class="small muted" style="text-align:center">By creating an account you agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p></div>`;
+  </form>`);
   showInviter($("#invited"));
   $("#f").onsubmit = async (e) => {
     e.preventDefault();
@@ -4328,12 +4339,11 @@ function drawAdmin(data) {
 
 // Forgotten password: ask for a reset link by email
 function forgotPage() {
-  view.innerHTML = `<div class="auth-card"><div class="hero" style="padding-bottom:0"><div class="big">📧</div><h1>Forgotten your password?</h1></div>
-  <form class="card" id="f">
+  view.innerHTML = authPage({ title: "Forgotten your password?", sub: "<p>It happens to everyone.</p>", nav: `<a class="wp-login" href="#/login">Log in</a>`, foot: `<a href="#/login">Back to log in</a>` }, `<form class="card" id="f">
     <p class="muted" style="margin-top:0">Type your email and we'll send you a link to set a new one.</p>
     <label class="field" for="email">Email</label><input id="email" type="email" autocomplete="email" required>
     <div id="err"></div><button class="btn primary wide" style="margin-top:16px">Send me a link</button>
-  </form><p class="small muted" style="text-align:center"><a href="#/login">Back to log in</a></p></div>`;
+  </form>`);
   $("#f").onsubmit = async (e) => {
     e.preventDefault();
     try {
@@ -4346,11 +4356,10 @@ function forgotPage() {
 // A one-time link (from an email, or made by an admin): set a new password and carry on
 function resetPage() {
   const token = new URLSearchParams(location.hash.split("?")[1] || "").get("token") || "";
-  view.innerHTML = `<div class="auth-card"><div class="hero" style="padding-bottom:0"><div class="big">🔑</div><h1>Set a new password</h1></div>
-  <form class="card" id="f">
+  view.innerHTML = authPage({ title: "Set a new password", sub: "<p>Pick one you'll remember.</p>" }, `<form class="card" id="f">
     <label class="field" for="pw1">New password <span class="muted small">(8 or more letters)</span></label><input id="pw1" type="password" autocomplete="new-password" minlength="8" required>
     <label class="field" for="pw2">Type it again</label><input id="pw2" type="password" autocomplete="new-password" minlength="8" required>
-    <div id="err"></div><button class="btn primary wide" style="margin-top:16px">Save and log in</button></form></div>`;
+    <div id="err"></div><button class="btn primary wide" style="margin-top:16px">Save and log in</button></form>`);
   $("#f").onsubmit = async (e) => {
     e.preventDefault();
     if ($("#pw1").value !== $("#pw2").value) { $("#err").innerHTML = `<div class="error">Those two passwords don't match.</div>`; return; }
