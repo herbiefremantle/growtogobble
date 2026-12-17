@@ -55,18 +55,6 @@ const BUILD3D = (() => {
       { add: ["plants", "pods"] },
     ],
   };
-  M.sweet_pea_wigwam = {
-    model: () => wigwam({ n: 6, R: 170, H: 1800, pot: true, flowers: true }),
-    stages: [
-      { add: ["pot"], ann: [{ type: "label", at: [1255, 1000, 300], text: "a pot 40cm or wider", dx: 1.6, dy: 1.2 }] },
-      { add: ["loose"] },
-      { add: ["canes", "knot"], drop: ["loose"], ann: [{ type: "label", at: [1000, 1000, 1760], text: "tie tight here", dx: 1.4, dy: -1 }] },
-      { add: ["spiral"], drop: [], ann: [{ type: "label", at: [1130, 1000, 900], text: "wind string round", dx: 1.4, dy: 0.4 }] },
-      { add: ["plants"], hideKeep: ["flowers"], ann: [{ type: "label", at: [1180, 1000, 600], text: "2 plants per cane", dx: 1.4, dy: 1.2 }] },
-      { add: ["flowers"], ann: [{ type: "label", at: [1100, 1050, 1300], text: "pick every few days", dx: 1.4, dy: -0.4 }] },
-    ],
-  };
-
   // ---- raised bed ------------------------------------------------------------------------------------------
   M.raised_bed = {
     model: () => {
@@ -119,32 +107,6 @@ const BUILD3D = (() => {
     out.push(leaf(g, x - 60, y - 60, h - 30, 130, GREEN));
     if (fruit) for (let z = 380, k = 0; z < h - 150; z += 340, k++) out.push(bloom("fruit", x + 40 + (k % 2) * -150, y + 10, z, [4, 74, 50], 84), bloom("fruit", x + 120 + (k % 2) * -170, y - 10, z - 50, [4, 74, 50], 70));
     return out;
-  };
-
-  M.bean_aframe = {
-    model: () => {
-      const xs = [0, 500, 1000, 1500, 2000], boxes = [ground(-400, -600, 2600, 1200)], paths = [];
-      for (const y of [0, 600]) { paths.push(path("mark", [[-120, y, 12], [2320, y, 12]], { w: 12, color: "#f4efe4", keep: true })); boxes.push(peg("mark", -120, y), peg("mark", 2320, y)); }
-      xs.forEach((x) => {
-        paths.push(path("upright", [[x, 0, 0], [x, 90, 1900]], { w: 30, back: true }), path("upright", [[x, 600, 0], [x, 510, 1900]], { w: 30, back: false }));
-        paths.push(path("crossed", [[x, 0, 0], [x + 60, 400, 1950]], { w: 30, back: true }), path("crossed", [[x, 600, 0], [x + 60, 200, 1950]], { w: 30, back: false }));
-        boxes.push(tie("ties", x + 45, 300, 1460, 54));
-        boxes.push(tie("ridgeties", x + 52, 300, 1730, 54));
-        for (const [row, ya, yb] of [[0, 0, 400], [1, 600, 200]]) {
-          const c = climber("plants", [x + (row ? 8 : 6), row ? 560 : 40, 40], [x + 54, ya === 0 ? 330 : 270, 1600], { leaves: 5, blooms: [[4, 70, 52], [4, 70, 52]], back: row === 0 });
-          boxes.push(...c.boxes); paths.push(...c.paths);
-        }
-      });
-      paths.push(path("ridge", [[-140, 300, 1730], [2240, 300, 1730]], { w: 38, back: false }));
-      return { boxes, paths, sheets: [], center: [1000, 300] };
-    },
-    stages: [
-      { add: ["mark"], ann: [{ type: "dim", from: [-120, 0, 12], to: [-120, 600, 12], offset: [-240, 0, 0], label: "45-60cm" }] },
-      { add: ["upright"], drop: ["mark"], ann: [{ type: "label", at: [0, 600, 1500], text: "a cane every 40cm", dx: -1.2, dy: -0.6 }] },
-      { add: ["crossed", "ties"], drop: ["upright"], ann: [{ type: "label", at: [1045, 300, 1460], text: "cross and tie", dx: 1.4, dy: -1.6 }] },
-      { add: ["ridge", "ridgeties"], ann: [{ type: "label", at: [2240, 300, 1730], text: "a cane along the top", dx: 1, dy: -1.5 }] },
-      { add: ["plants"] },
-    ],
   };
 
   M.pea_frame = {
@@ -200,28 +162,6 @@ const BUILD3D = (() => {
       { add: ["small"], ann: [] },
       { add: ["plants", "ties"], drop: ["small"], ann: [{ type: "label", at: [1170, -30, 940], text: "loose figure-of-eight", dx: 1.4, dy: 0.6 }] },
       { add: ["fruit"], ann: [{ type: "label", at: [1100, 0, 1000], text: "pinch out side shoots", dx: -1.6, dy: -1.4 }] },
-    ],
-  };
-
-  M.tomato_strings = {
-    model: () => {
-      const xs = [500, 1200, 1900], boxes = [ground(-600, -700, 3000, 700)], paths = [];
-      boxes.push(box("frame", [-30, 0, 0], [60, 60, 2300], { mat: "frame", tone: 0.5 }), box("frame", [2370, 0, 0], [60, 60, 2300], { mat: "frame", tone: 0.5 }), box("frame", [-60, 0, 2300], [2580, 60, 60], { mat: "frame", tone: 0.6 }));
-      boxes.push(box("bags", [150, -160, 0], [2100, 330, 100], { mat: "prop", color: [220, 8, 16], tone: 0.5 }));
-      xs.forEach((x) => {
-        paths.push(path("strings", [[x, 30, 2300], [x, 30, 100]], { w: 12, color: STRING, back: false }));
-        boxes.push(...bush("plants", x + 40, 10, 900, false).map((b) => ({ ...b, group: "plants" })));
-        boxes.push(...bush("tall", x + 40, 10, 1700, true).map((b) => ({ ...b, group: b.group === "fruit" ? "fruit" : "tall" })));
-        const tw = []; for (let z = 150; z <= 1900; z += 80) tw.push([x + 40 + 70 * Math.sin(z / 90), 10 + 50 * Math.cos(z / 90), z]);
-        paths.push(path("twist", tw, { w: 10, color: "#6b4a2b", back: false }));
-      });
-      return { boxes, paths, sheets: [], center: [1100, 30] };
-    },
-    stages: [
-      { add: ["frame"], ann: [{ type: "label", at: [1200, 30, 2330], text: "a bar overhead", dx: 0.3, dy: -1.6 }] },
-      { add: ["strings", "bags"], ann: [{ type: "label", at: [1200, 30, 1500], text: "string tied to the bar", dx: 1.5, dy: -0.4 }] },
-      { add: ["plants"], ann: [{ type: "label", at: [1240, 10, 200], text: "loop round the stem base", dx: 1.4, dy: 1.4 }] },
-      { add: ["tall", "fruit", "twist"], drop: ["plants"], ann: [{ type: "label", at: [1200, 30, 1100], text: "twist it round weekly", dx: 1.6, dy: 0.4 }] },
     ],
   };
 
@@ -303,32 +243,6 @@ const BUILD3D = (() => {
       { add: ["box", "soilbox"], ann: [{ type: "label", at: [1200, 300, 225], text: "sides slope: 30cm to 15cm", dx: 1.2, dy: -1.6 }] },
       { add: ["lid"], ann: [{ type: "label", at: [600, 300, 225], text: "frame + clear sheet", dx: 0.4, dy: -2 }] },
       { add: ["lidopen", "seedlings"], drop: ["lid"], ann: [{ type: "label", at: [600, 150, 130], text: "low side faces south", dx: 0.4, dy: 1.8 }] },
-    ],
-  };
-
-  M.staging = {
-    model: () => {
-      const W = 1200, D = 500, H = 750, boxes = [ground(-800, -800, 2200, 1900)], paths = [];
-      const P = 50;
-      for (let i = 0; i < 4; i++) boxes.push(box("pieces", [i * 90, D + 350, 0], [P, P, H], { mat: "frame", tone: 0.4 }));   // legs, laid out
-      for (let i = 0; i < 4; i++) boxes.push(box("pieces", [500, D + 350 + i * 80, 0], [W, P, 40], { mat: "frame", tone: 0.5 }));
-      for (let i = 0; i < 6; i++) boxes.push(box("pieces", [i * 90 + 100, D + 1050, 0], [70, D, 25], { tone: 0.3 + i * 0.1 }));
-      const legs = [[0, 0], [W - P, 0], [0, D - P], [W - P, D - P]];
-      for (const [x, y] of legs) boxes.push(box("ends", [x, y, 0], [P, P, H], { mat: "frame", tone: 0.5 }));
-      for (const x of [0, W - P]) for (const z of [250, H - 50]) boxes.push(box("ends", [x, P, z], [P, D - 2 * P, 40], { mat: "frame", tone: 0.55 }));
-      for (const y of [0, D - P]) for (const z of [250, H - 50]) boxes.push(box("longs", [P, y, z], [W - 2 * P, P, 40], { mat: "frame", tone: 0.5 }));
-      for (let i = 0; i < 12; i++) boxes.push(box("top", [i * 100 + 5, -10, H - 10], [70, D + 20, 25], { tone: 0.25 + (i % 5) * 0.12 }));
-      for (let i = 0; i < 12; i++) boxes.push(box("shelf", [i * 100 + 5, -10, 230], [70, D + 20, 22], { tone: 0.3 + (i % 5) * 0.1 }));
-      for (const [x, y] of [[80, 60], [650, 90]]) { boxes.push(box("trays", [x, y, H + 15], [430, 300, 40], { mat: "prop", color: [220, 6, 20], tone: 0.5 })); for (let k = 0; k < 6; k++) boxes.push(leaf("trays", x + 40 + (k % 3) * 125, y + 50 + Math.floor(k / 3) * 120, H + 55, 70, k % 2 ? GREEN : LEAF2)); }
-      for (const [x, y] of [[150, 120], [600, 160], [900, 120]]) boxes.push(box("trays", [x, y, 252], [180, 180, 190], { mat: "prop", color: [16, 58, 46], tone: 0.5 }));
-      return { boxes, paths, sheets: [], center: [W / 2, D / 2] };
-    },
-    stages: [
-      { add: ["pieces"], ann: [{ type: "label", at: [60, 850, 750], text: "4 legs, 75cm", dx: -1, dy: -1.4 }, { type: "label", at: [1100, 1100, 20], text: "34 slats, 50cm", dx: 1, dy: 1.2 }] },
-      { add: ["ends"], drop: ["pieces"], ann: [{ type: "label", at: [0, 250, 750], text: "two end frames", dx: -1.2, dy: -1.4 }] },
-      { add: ["longs"], ann: [{ type: "label", at: [600, 0, 700], text: "join them with long rails", dx: 0, dy: -2.4 }] },
-      { add: ["top"], ann: [{ type: "label", at: [1100, 250, 780], text: "finger-width gaps", dx: 1.2, dy: -1.6 }] },
-      { add: ["shelf", "trays"], ann: [{ type: "label", at: [700, 300, 250], text: "shelf for pots", dx: 1.4, dy: 1.6 }] },
     ],
   };
 

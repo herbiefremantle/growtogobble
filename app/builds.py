@@ -10,15 +10,13 @@ when a product sells out, and they go through shops.py, so affiliate codes are a
 from . import shops
 
 # what a build does for a plant: holds it up, protects it, starts it off - or (bed, garden) isn't for any one plant
-ROLE = {"raised_bed": "bed", "bean_wigwam": "support", "sweet_pea_wigwam": "support", "bean_aframe": "support", "pea_frame": "support",
-        "broad_bean_string": "support", "tomato_stakes": "support", "tomato_strings": "support", "hoop_tunnel": "protect",
-        "bottle_cloche": "protect", "cold_frame": "start", "staging": "garden", "compost_bin": "garden", "water_butt": "garden"}
+ROLE = {"raised_bed": "bed", "bean_wigwam": "support", "pea_frame": "support",
+        "broad_bean_string": "support", "tomato_stakes": "support", "hoop_tunnel": "protect",
+        "bottle_cloche": "protect", "cold_frame": "start", "compost_bin": "garden", "water_butt": "garden"}
 # a word on particular plants, where the build only suits some of them
 NOTES = {
-    "bean_wigwam": {"french_beans": "climbing varieties only - dwarf ones don't need it"},
-    "bean_aframe": {"french_beans": "climbing varieties only - dwarf ones don't need it"},
-    "tomato_stakes": {"tomatoes": "tall cordon varieties only - bush and tumbling ones don't need it", "peppers": "a 1m cane is plenty", "chillies": "a 1m cane is plenty"},
-    "tomato_strings": {"tomatoes": "tall cordon varieties only - bush and tumbling ones don't need it", "cucumber": "climbing cucumbers grow up strings too"},
+    "bean_wigwam": {"french_beans": "climbing varieties only - dwarf ones don't need it", "sweet_pea": "in a big pot (40cm+) or a border - 6 canes is plenty"},
+    "tomato_stakes": {"tomatoes": "tall cordon varieties only - bush and tumbling ones don't need it", "peppers": "a 1m cane is plenty", "chillies": "a 1m cane is plenty", "cucumber": "climbing cucumbers grow up a cane or string"},
     "pea_frame": {"sweet_pea": "a row of sweet peas can climb netting instead of a wigwam"},
     "cold_frame": {"*": "if you start it off indoors - to harden the seedlings off"},
 }
@@ -57,10 +55,10 @@ BUILDS = [
               "Treated timber lasts about 10 years; untreated about 3-5.",
               "Leave 45-60cm between beds for paths - enough for a wheelbarrow."],
      "ready_made": {"text": "Rather buy one? Raised bed kits of this size cost about £50-120.", "search": "raised bed kit"}},
-    {"id": "bean_wigwam", "name": "Bean wigwam", "emoji": "⛺", "section": "supports", "level": "Easy", "time": "20 minutes",
+    {"id": "bean_wigwam", "name": "Bean and sweet pea wigwam", "emoji": "⛺", "section": "supports", "level": "Easy", "time": "20 minutes",
      "why": "Climbing beans grow 2m tall and need something to wind round. A wigwam of canes is quick, strong, "
-            "takes up little room and looks great.",
-     "for": ["runner_beans", "french_beans"], "lead_weeks": 1,
+            "takes up little room and looks great. Sweet peas climb it just as well - in a big pot on the patio they make a tower of scented flowers.",
+     "for": ["runner_beans", "french_beans", "sweet_pea"], "lead_weeks": 1,
      "materials": [
          {"name": "Bamboo canes, 2.4m", "qty": 8, "pack": "pack of 10", "packs": 1, "price": 8.0, "search": "bamboo canes 2.4m", "shops": GARDEN},
          {"name": "Garden twine", "qty": 1, "pack": "100m roll", "packs": 1, "price": 3.0, "search": "garden twine", "shops": GARDEN},
@@ -73,49 +71,9 @@ BUILDS = [
          {"pic": 4, "text": "For extra strength, wind string round all the canes at about knee height."},
          {"pic": 5, "text": "Plant one bean at the foot of each cane, just outside the circle. They'll wind up on their own - nudge any strays back onto their cane."},
      ],
-     "tips": ["Build it before planting, so you don't spear the roots.", "In windy spots, push the canes in deeper - a full wigwam of beans catches a lot of wind."]},
-
-    {"id": "sweet_pea_wigwam", "name": "Sweet pea wigwam", "emoji": "🌸", "section": "supports", "level": "Easy", "time": "30 minutes",
-     "why": "Sweet peas climb with curly tendrils and smell wonderful. On a wigwam they make a tower of flowers - in a big "
-            "pot on the patio or in a border - and the more you pick, the more they flower.",
-     "for": ["sweet_pea"], "lead_weeks": 1,
-     "materials": [
-         {"name": "Bamboo canes, 1.8m", "qty": 6, "pack": "pack of 10", "packs": 1, "price": 6.0, "search": "bamboo canes 1.8m", "shops": GARDEN},
-         {"name": "Garden twine", "qty": 1, "pack": "100m roll", "packs": 1, "price": 3.0, "search": "garden twine", "shops": GARDEN},
-         {"name": "Large pot, 40cm or wider", "qty": 1, "pack": "each", "packs": 1, "price": 12.0, "search": "large plant pot 40cm", "shops": GARDEN, "optional": True,
-          "note": "only for a patio - skip it in a border"},
-         {"name": "Peat-free compost, 50 litres", "qty": 1, "pack": "bag", "packs": 1, "price": 6.0, "search": "peat free compost 50 litre", "shops": GARDEN, "optional": True,
-          "note": "to fill the pot"},
-     ],
-     "tools": ["Scissors"],
-     "steps": [
-         {"pic": 1, "text": "Fill a big pot (40cm or wider) with compost, or pick a sunny spot in a border and mark a circle about 60cm across."},
-         {"pic": 2, "text": "Push 6 canes in round the edge, about 20cm deep, leaning in towards the middle."},
-         {"pic": 3, "text": "Pull the tops together and tie them tightly where they cross."},
-         {"pic": 4, "text": "Wind string round the wigwam in a spiral from bottom to top. Sweet peas hold on with tendrils, and the string gives them more to grab."},
-         {"pic": 5, "text": "Plant two sweet peas at the foot of each cane and tie them in loosely. When they have 3-4 pairs of leaves, pinch the tip off each one so it bushes out."},
-         {"pic": 6, "text": "Pick the flowers every few days and put them in a vase. If they're left to make seed pods, they stop flowering."},
-     ],
-     "tips": ["Water pots every day in summer - sweet peas hate drying out.", "Pick in the morning when the scent is strongest."]},
-
-    {"id": "bean_aframe", "name": "A-frame bean row", "emoji": "🔺", "section": "supports", "level": "Medium", "time": "1 hour",
-     "why": "For a longer row of climbing beans. Two lines of canes lean in and cross at the top, with a cane along the ridge "
-            "holding it all together. Picking is easy from both sides.",
-     "for": ["runner_beans", "french_beans"], "lead_weeks": 1,
-     "materials": [
-         {"name": "Bamboo canes, 2.4m", "qty": 18, "pack": "pack of 10", "packs": 2, "price": 8.0, "search": "bamboo canes 2.4m", "shops": GARDEN,
-          "note": "16 for a 3m row, plus 2 along the top"},
-         {"name": "Garden twine", "qty": 1, "pack": "100m roll", "packs": 1, "price": 3.0, "search": "garden twine", "shops": GARDEN},
-     ],
-     "tools": ["Scissors", "Tape measure"],
-     "steps": [
-         {"pic": 1, "text": "Mark two straight lines along the bed, 45-60cm apart."},
-         {"pic": 2, "text": "Push canes in along both lines every 30-40cm, 20-30cm deep, each one opposite a cane on the other line."},
-         {"pic": 3, "text": "Lean each pair in so they cross about 20cm below the top, and tie them together."},
-         {"pic": 4, "text": "Lay a cane along the top, in the V where the pairs cross, and tie it at every crossing. This stops the row leaning over."},
-         {"pic": 5, "text": "Plant a bean at the foot of each cane. Beans will cover the whole frame by midsummer."},
-     ],
-     "tips": ["Run the row north to south so both sides get sun.", "For extra strength, tie a cane diagonally across each end."]},
+     "tips": ["Build it before planting, so you don't spear the roots.", "In windy spots, push the canes in deeper - a full wigwam of beans catches a lot of wind.",
+              "For sweet peas, do the same in a big pot (40cm or wider) filled with compost, with 6 canes about 1.8m long leaning in. Plant two sweet peas at the foot of each cane, pinch the tips out when they have 3-4 pairs of leaves, and pick the flowers every few days - if they make seed pods they stop flowering.",
+              "Long row of beans? Make a line of wigwams, or use the pea netting frame."]},
 
     {"id": "pea_frame", "name": "Pea netting frame", "emoji": "🫛", "section": "supports", "level": "Easy", "time": "30 minutes",
      "why": "Peas hold on with little curly tendrils. They need a net or twiggy sticks about 1-1.5m tall to grab, or they flop "
@@ -154,13 +112,15 @@ BUILDS = [
      ],
      "tips": ["Sow them in a block of double rows, about 20cm apart, so they help hold each other up.", "Put the canes in early - it's much harder once they've flopped."]},
 
-    {"id": "tomato_stakes", "name": "Tomato stakes and ties", "emoji": "🍅", "section": "supports", "level": "Easy", "time": "15 minutes",
+    {"id": "tomato_stakes", "name": "Tomato canes and strings", "emoji": "🍅", "section": "supports", "level": "Easy", "time": "15 minutes",
      "why": "Tall (cordon) tomatoes, peppers, chillies and aubergines get heavy with fruit. A cane and a few soft ties stop "
             "them snapping or flopping over.",
-     "for": ["tomatoes", "tomatoes_big", "peppers", "chillies", "aubergine"], "lead_weeks": 1,
+     "for": ["tomatoes", "tomatoes_big", "peppers", "chillies", "aubergine", "cucumber"], "lead_weeks": 1,
      "materials": [
          {"name": "Bamboo canes, 1.8m", "qty": 10, "pack": "pack of 10", "packs": 1, "price": 6.0, "search": "bamboo canes 1.8m", "shops": GARDEN,
           "note": "1 per plant (1m canes for peppers and chillies)"},
+         {"name": "Tomato twine, for a greenhouse", "qty": 1, "pack": "roll", "packs": 1, "price": 4.0, "search": "tomato twine", "shops": GARDEN, "optional": True,
+          "note": "instead of canes under cover"},
          {"name": "Soft garden twine or plant ties", "qty": 1, "pack": "roll", "packs": 1, "price": 3.0, "search": "soft garden twine plant ties", "shops": GARDEN},
      ],
      "tools": ["Scissors"],
@@ -170,29 +130,8 @@ BUILDS = [
          {"pic": 3, "text": "Tie the stem to the cane in a loose figure-of-eight: round the cane, cross over, round the stem. Leave room for the stem to fatten."},
          {"pic": 4, "text": "Add another tie every 20-30cm as it grows. Pinch out the side shoots that grow in the 'armpits' between leaf and stem."},
      ],
-     "tips": ["Bush and tumbling tomatoes don't need a cane - just tall ones.", "Never tie tightly - the stem gets much thicker over summer."]},
-
-    {"id": "tomato_strings", "name": "Tomato string supports", "emoji": "🧵", "section": "supports", "level": "Easy", "time": "30 minutes",
-     "why": "Instead of canes, each plant climbs a string hung from above. It's cheap, quick and perfect in a greenhouse "
-            "or over growbags, where canes won't go in deep.",
-     "for": ["tomatoes", "tomatoes_big", "cucumber"], "lead_weeks": 1,
-     "materials": [
-         {"name": "Tomato twine (polypropylene string)", "qty": 1, "pack": "roll", "packs": 1, "price": 4.0, "search": "tomato twine", "shops": GARDEN},
-         {"name": "Treated wooden stakes, 1.8m x 50mm", "qty": 2, "pack": "each", "packs": 2, "price": 5.0, "search": "treated wooden stake 1.8m", "shops": DIY,
-          "note": "outdoors only - in a greenhouse, use the roof bars"},
-         {"name": "Treated timber batten, 2.4m", "qty": 1, "pack": "each", "packs": 1, "price": 4.0, "search": "treated timber batten 2.4m", "shops": DIY,
-          "note": "outdoors only"},
-         {"name": "Exterior wood screws, 4 x 50mm", "qty": 1, "pack": "box", "packs": 1, "price": 5.0, "search": "exterior wood screws 4 x 50mm", "shops": DIY,
-          "note": "outdoors only"},
-     ],
-     "tools": ["Scissors", "Mallet or hammer (outdoors)", "Drill or screwdriver (outdoors)"],
-     "steps": [
-         {"pic": 1, "text": "In a greenhouse, skip to step 2. Outdoors, hammer in two stakes 2.4m apart behind your plants, then screw the batten across the top."},
-         {"pic": 2, "text": "Tie a string to the bar above where each plant will go, long enough to reach the ground."},
-         {"pic": 3, "text": "Plant the tomato. Tie a loose loop of the string round the bottom of the stem, under the lowest leaves - or bury the end under the rootball."},
-         {"pic": 4, "text": "Once a week, gently twist the top of the plant round the string - once round every few leaves - so it climbs it."},
-     ],
-     "tips": ["In a greenhouse this costs about £4 - just the string.", "Cucumbers can climb strings the same way."]},
+     "tips": ["Bush and tumbling tomatoes don't need a cane - just tall ones.", "Never tie tightly - the stem gets much thicker over summer.",
+              "In a greenhouse or over growbags, use string instead of canes: tie tomato twine to the roof bar (or a bar on two posts outdoors), loop it loosely under the first leaves, and twist the plant round it once a week. Cucumbers climb strings the same way."]},
 
     {"id": "hoop_tunnel", "name": "Hoop tunnel cover", "emoji": "🌈", "section": "covers", "level": "Easy", "time": "30 minutes",
      "why": "Hoops over a bed hold a cover off your plants. Use netting to stop pigeons and cabbage white butterflies, fine "
@@ -262,29 +201,6 @@ BUILDS = [
               "Prop the lid open with a stick on sunny days - it gets hot inside fast."],
      "ready_made": {"text": "Rather buy one? Ready-made cold frames cost about £35-80.", "search": "cold frame"}},
 
-    {"id": "staging", "name": "Greenhouse staging", "emoji": "🪴", "section": "coldframe", "level": "Medium", "time": "2-3 hours", "size": "120 x 50cm, 75cm high",
-     "why": "A slatted bench for a greenhouse or shed: seed trays and young plants up at a comfy height, close to the light, "
-            "with a shelf underneath for pots, compost and overwintering chillies.",
-     "for": [], "good_for": "seed trays, pots and young plants in a greenhouse", "lead_weeks": 0,
-     "materials": [
-         {"name": "Treated timber, 47 x 50mm x 1.8m", "qty": 6, "pack": "each", "packs": 6, "price": 6.0, "search": "treated timber 47 x 50mm 1.8m", "shops": DIY,
-          "note": "for the legs and rails"},
-         {"name": "Treated timber batten, 25 x 50mm x 2.4m", "qty": 9, "pack": "each", "packs": 9, "price": 3.5, "search": "treated timber batten 25 x 50mm 2.4m", "shops": DIY,
-          "note": "cut into about 34 slats"},
-         {"name": "Exterior wood screws, 4 x 60mm", "qty": 1, "pack": "box of 100", "packs": 1, "price": 7.0, "search": "exterior wood screws 4 x 60mm", "shops": DIY},
-     ],
-     "tools": ["Saw", "Drill or screwdriver", "Tape measure and pencil", "Set square", "Spirit level"],
-     "steps": [
-         {"pic": 1, "text": "Cut the thick timber into 4 legs of 75cm, 4 long rails of 120cm and 4 short rails of 46cm. Cut the battens into slats 50cm long - about 34."},
-         {"pic": 2, "text": "Make the two ends: screw a short rail across two legs at the top, and another 25cm off the ground. Check the corners are square."},
-         {"pic": 3, "text": "Stand the ends up and join them with the long rails, front and back, at the top and at shelf height."},
-         {"pic": 4, "text": "Screw slats across the top, leaving a finger-width gap (about 2cm) between each so water drains and air gets round."},
-         {"pic": 5, "text": "Slat the bottom shelf the same way. Stand it in the greenhouse, check it's level, and fill it up."},
-     ],
-     "tips": ["Slats, not solid boards - air flowing round the pots stops mould and damping off.",
-              "Put it along the sunniest side, but shade the glass in high summer."],
-     "ready_made": {"text": "Rather buy it? Aluminium staging costs about £30-60.", "search": "greenhouse staging"}},
-
     {"id": "compost_bin", "name": "Pallet compost bin", "emoji": "♻️", "section": "compost", "level": "Easy", "time": "1 hour", "size": "about 1m square",
      "why": "Turn peelings, grass and old plants into free compost for your beds. Four pallets tied together make a big, "
             "airy bin that costs next to nothing.",
@@ -342,19 +258,12 @@ CHECKS = {
     "bean_wigwam": ["The circle is about 1m across and marked on the soil.", "Every cane is firmly in, about 20cm deep, and leaning in.",
                     "The tops are tied tight and don't slip when you push on the wigwam.", "The string ring is level and every cane has a turn of string.",
                     "There's one plant at the foot of each cane, and they're pointing up it."],
-    "sweet_pea_wigwam": ["The pot is 40cm or wider with drainage holes, and full of compost.", "All six canes are firm and leaning in.",
-                         "The knot at the top is tight.", "The spiral of string goes from the pot rim right to the top.",
-                         "Two plants at each cane, tied in loosely.", "You've picked flowers for a vase, and no seed pods are forming."],
-    "bean_aframe": ["Two straight lines, 45-60cm apart.", "A cane every 40cm on each line, each opposite another.", "Every pair crosses and is tied at the crossing.",
-                    "The ridge cane sits in the V of every pair and is tied to each.", "A bean plant at the foot of every cane."],
     "pea_frame": ["Canes are firm, about 1m apart and the same height.", "The top cane is level and tied at every post.", "The net is taut and tied on at the top, middle and bottom.",
                   "Peas on both sides, with their first tendrils on the net."],
     "broad_bean_string": ["A cane at every corner, and at least one every metre along the sides.", "The first string is tight at about 30cm all the way round.",
                           "Strings at 60cm and 90cm too, none sagging.", "Plants are inside the box, leaning on the strings not flopping."],
     "tomato_stakes": ["Every cane is in 30cm deep, before the plants go in.", "Each plant is 5cm from its cane.", "Ties are loose figures-of-eight with room for the stem to thicken.",
                       "Side shoots between the leaf and stem are pinched out."],
-    "tomato_strings": ["The frame is solid and the bar doesn't wobble when you pull it.", "A string over every plant's spot, reaching the ground.",
-                       "The string is looped loosely under the first leaves, or buried under the roots.", "You twist the plant round the string once a week."],
     "hoop_tunnel": ["Pipe is cut into equal lengths, one per metre of bed, plus one.", "Canes are in on both sides, opposite each other, about halfway down.",
                     "Hoops are evenly spaced and the same height.", "The cover is pulled taut with no loose flapping or holes.", "Every edge is pegged or weighed down with no gaps."],
     "bottle_cloche": ["The label is off and the bottle is clean and clear.", "The cut is straight and the edge isn't sharp.", "The bottle edge is 2cm into the soil all the way round.",
@@ -362,8 +271,6 @@ CHECKS = {
     "cold_frame": ["Three 120cm boards and four 60cm boards, all the same thickness.", "Posts are upright, 30cm at the back and 15cm at the front.",
                    "The box is square and the top edge slopes evenly from back to front.", "The lid sits flush with no gaps, and the sheet is screwed on through pre-drilled holes.",
                    "The lid opens and closes smoothly and the low side faces south."],
-    "staging": ["Every leg is 75cm and the rails are all the right length.", "Each end frame is square and the same as its twin.", "The bench doesn't rock and the rails are level.",
-                "Gaps between slats are about a finger-width.", "The bench is level and strong enough to stand on."],
     "compost_bin": ["Bare soil, part shade, and easy to reach with a wheelbarrow.", "The two pallets are upright and tied at three heights.", "The sides are tied to stakes and the bin is square.",
                     "The front opens like a gate and closes securely.", "Layers alternate green and brown, with a lid on top."],
     "water_butt": ["The spot is level, firm and next to the downpipe.", "The stand is level and the tap clears a watering can.", "The pipe is marked level with the top of the butt.",
@@ -371,7 +278,7 @@ CHECKS = {
 }
 
 SECTIONS = [("beds", "Raised beds"), ("supports", "Supports for climbers"), ("covers", "Covers to protect your veg"),
-            ("coldframe", "Cold frame and greenhouse"), ("compost", "Compost and water")]
+            ("coldframe", "Cold frame"), ("compost", "Compost and water")]
 
 
 def _for(b):

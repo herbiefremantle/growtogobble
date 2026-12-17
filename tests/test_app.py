@@ -1103,7 +1103,7 @@ def test_build_it_guides_have_everything(client):
     from app import builds, plants as catalogue
     data = client.get("/api/plants").json()["build"]
     ids = [b["id"] for b in data["builds"]]
-    assert ids == ["raised_bed", "bean_wigwam", "sweet_pea_wigwam", "bean_aframe", "pea_frame", "broad_bean_string", "tomato_stakes", "tomato_strings", "hoop_tunnel", "bottle_cloche", "cold_frame", "staging", "compost_bin", "water_butt"]
+    assert ids == ["raised_bed", "bean_wigwam", "pea_frame", "broad_bean_string", "tomato_stakes", "hoop_tunnel", "bottle_cloche", "cold_frame", "compost_bin", "water_butt"]
     for b in data["builds"]:
         assert b["steps"] and b["tools"] and b["materials"] and b["why"]
         assert all(st["check"] for st in b["steps"]), b["id"]  # a "check before moving on" line for every step
