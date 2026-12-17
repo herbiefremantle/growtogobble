@@ -245,23 +245,17 @@ function render() {
 
 // ---- logged out ------------------------------------------------------------------------------------
 
-// The front page: a real satellite photo of an allotment with the plot outlined, the 30-second video overlapping its
-// edge (so it's on screen straight away), then how it works and what you get. Sign-up stays at the bottom of the screen.
-const WELCOME_TILES = [259830, 168781];  // a public allotment site in Leeds, as in the video (Esri imagery, credited)
+// The front page: a drawn 3D picture of a planned veg garden, the 30-second video overlapping its edge (so it's on screen straight away), then how it works and what you get. Sign-up stays at the bottom of the screen.
 function welcome() {
-  const tiles = [0, 1, 2].flatMap((y) => [0, 1, 2].map((x) => `<img alt="" src="${esriTile(19, WELCOME_TILES[0] + x, WELCOME_TILES[1] + y)}">`)).join("");
   view.innerHTML = `
   <div class="wp">
     <section class="wp-hero">
-      <div class="wp-sat" aria-hidden="true"><div class="wp-tiles">${tiles}</div></div>
-      <svg class="wp-poly" viewBox="0 0 150 130" aria-hidden="true"><polygon points="14,6 134,16 120,120 2,108" fill="#f2b01e" fill-opacity=".2" stroke="#f2d27a" stroke-width="3" stroke-dasharray="9 6"/></svg>
-      <div class="wp-glass" aria-hidden="true"><b>13 × 29 m</b>your plot, to scale</div>
+      <div class="wp-sat">${BUILD3D.hero()}</div>
       <div class="wp-in">
         <div class="wp-nav"><span class="wp-brand">${LOGO}<span>Grow to Gobble</span></span><a class="wp-login" href="#/login">Log in</a></div>
-        <h1>Your garden, <i>planned.</i></h1>
+        <h1>Your veg garden, <i>planned.</i></h1>
         <p>Grow the food <b>you</b> love to eat. We tell you what to do and when, step by step, from the first seed to your plate.</p>
       </div>
-      <span class="wp-attr">Imagery © Esri</span>
     </section>
     <div class="wp-video">${reelHtml()}</div>
     <p id="invited" class="wp-invited" hidden></p>

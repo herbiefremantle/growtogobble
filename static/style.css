@@ -1004,7 +1004,7 @@ svg.plot .grp-tag { fill: #fff; font-weight: 800; paint-order: stroke; stroke: r
 
 /* ---- the front page ---- */
 .wp { margin: -16px -16px 0; }
-.wp-hero { position: relative; height: 540px; overflow: hidden; background: #2f5e22; color: #fff; border-radius: 0 0 30px 30px; }
+.wp-hero { position: relative; height: 540px; overflow: hidden; background: #6f9f4c; color: #fff; border-radius: 0 0 30px 30px; }
 .wp-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 22, 12, .6) 0%, rgba(8, 22, 12, .12) 36%, rgba(8, 22, 12, .9) 100%); }
 .wp-sat { position: absolute; inset: 0; overflow: hidden; }
 .wp-tiles { display: grid; grid-template-columns: repeat(3, 256px); position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(1.12); }
@@ -1039,3 +1039,4 @@ svg.plot .grp-tag { fill: #fff; font-weight: 800; paint-order: stroke; stroke: r
 .wp-bar { position: sticky; bottom: 0; z-index: 5; margin-top: 26px; padding: 26px 16px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 40%); display: flex; gap: 10px; max-width: 560px; margin-left: auto; margin-right: auto; }
 .wp-go { flex: 1; background: var(--ink); color: var(--bg); text-align: center; padding: 15px; border-radius: 99px; font-weight: 800; font-size: 16px; text-decoration: none; box-shadow: 0 10px 26px -8px rgba(0, 0, 0, .5); }
 .wp-in2 { background: var(--card); border: 1.5px solid var(--ink); color: var(--ink); padding: 15px 18px; border-radius: 99px; font-weight: 700; font-size: 14px; text-decoration: none; }
+.wp-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }

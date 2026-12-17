@@ -386,6 +386,58 @@ const BUILD3D = (() => {
     ],
   };
 
+  // ---- the front page picture: a whole veg garden, planned ---------------------------------------------------
+  function hero() {
+    ISO.resetTones(23);
+    const boxes = [ground(0, 0, 10000, 7000)], paths = [], sheets = [];
+    const WOOD = 38, BWD = 150;
+    const bed = (x, y, w, l, crop) => {   // a raised bed, two boards high, with a crop growing in it
+      for (const yy of [y, y + l - WOOD]) for (let r = 0; r < 2; r++) boxes.push(box("beds", [x, yy, r * BWD], [w, WOOD, BWD]));
+      for (const xx of [x, x + w - WOOD]) for (let r = 0; r < 2; r++) boxes.push(box("beds", [xx, y + WOOD, r * BWD], [WOOD, l - 2 * WOOD, BWD]));
+      boxes.push(box("beds", [x + WOOD, y + WOOD, 0], [w - 2 * WOOD, l - 2 * WOOD, 270], { mat: "prop", color: SOIL, tone: 0.5 }));
+      const cols = 3, rows = Math.floor(l / 420);
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const cx = x + 190 + c * ((w - 380) / (cols - 1)) - 55, cy = y + 260 + r * ((l - 520) / (rows - 1)) - 55;
+        if (crop === "carrot") { boxes.push(leaf("crop", cx - 10, cy - 10, 270, 120, GREEN), leaf("crop", cx + 20, cy + 10, 340, 90, LEAF2), box("crop", [cx + 25, cy + 25, 270], [40, 40, 60], { mat: "prop", color: [22, 85, 55], tone: 0.5 })); }
+        else if (crop === "lettuce") boxes.push(box("crop", [cx - 25, cy - 25, 270], [150, 150, 95], { mat: "prop", color: [88, 55, 55 + (r + c) % 2 * 8], tone: 0.5 }), box("crop", [cx, cy, 365], [100, 100, 50], { mat: "prop", color: [86, 60, 68], tone: 0.5 }));
+        else boxes.push(box("crop", [cx, cy, 270], [60, 60, 430], { mat: "prop", color: [96, 40, 44], tone: 0.5 }), leaf("crop", cx - 55, cy - 20, 560, 105, GREEN), leaf("crop", cx + 20, cy + 10, 600, 90, LEAF2));
+      }
+    };
+    bed(900, 900, 1200, 2700, "carrot"); bed(2700, 900, 1200, 2700, "lettuce"); bed(4500, 900, 1200, 2700, "garlic");
+    boxes.push(box("path", [300, 4050, 0], [6000, 420, 14], { mat: "prop", color: [38, 24, 80], tone: 0.5 }), box("path", [300, 600, 0], [100, 3600, 10], { mat: "prop", color: [38, 24, 80], tone: 0.5 }));
+    // a bean wigwam and a row of tomatoes
+    const cx = 7300, cy = 1700, top = [cx, cy, 2200];
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + 0.2, b0 = [cx + 520 * Math.cos(a), cy + 520 * Math.sin(a), 0];
+      paths.push(path("wig", [b0, [top[0] + (b0[0] - cx) * 0.06, top[1] + (b0[1] - cy) * 0.06, 2200]], { w: 26, back: b0[0] + b0[1] < cx + cy }));
+      if (b0[0] + b0[1] > cx + cy - 200) { const z2 = [cx + (b0[0] - cx) * 0.2, cy + (b0[1] - cy) * 0.2, 1700]; paths.push(path("wig", [b0, z2], { w: 12, color: "#3f8f3a", keep: true, back: false }));
+        for (let k = 1; k <= 5; k++) { const t = k / 6; boxes.push(leaf("wig", b0[0] + (z2[0] - b0[0]) * t + (k % 2 ? 40 : -40), b0[1] + (z2[1] - b0[1]) * t + (k % 2 ? -30 : 30), 1700 * t, 90, k % 2 ? GREEN : LEAF2)); }
+        boxes.push(bloom("wig", b0[0] + (z2[0] - b0[0]) * 0.55 + 30, b0[1] + (z2[1] - b0[1]) * 0.55 - 26, 900, [4, 70, 52], 70)); } }
+    boxes.push(tie("wig", cx, cy, 2170, 70));
+    for (let i = 0; i < 3; i++) { const x = 6500 + i * 520, y = 3900; paths.push(path("tom", [[x + 90, y - 20, 0], [x + 90, y - 20, 1700]], { w: 36, back: false })); boxes.push(...bush("tom", x, y, 1400, true)); }
+    // a cold frame, a compost bin, a water butt, a shed and a fruit tree
+    const cfx = 900, cfy = 5100;
+    boxes.push(box("frame", [cfx, cfy, 0], [1500, 24, 300], { tone: 0.4 }), box("frame", [cfx, cfy + 700, 0], [1500, 24, 150], { tone: 0.5 }), box("frame", [cfx + 24, cfy + 24, 0], [1452, 676, 120], { mat: "prop", color: SOIL, tone: 0.5 }));
+    for (const x of [cfx, cfx + 1500]) sheets.push(sheet("frame", [[x, cfy, 0], [x, cfy + 724, 0], [x, cfy + 724, 150], [x, cfy, 300]], { fill: "#c79a62", alpha: 1, stroke: "#8e6838", keep: true }));
+    sheets.push(sheet("frame", [[cfx, cfy, 300], [cfx + 1500, cfy, 300], [cfx + 1500, cfy + 724, 150], [cfx, cfy + 724, 150]], { fill: "#bfe3f2", alpha: 0.55, stroke: "#c79a62", keep: true }));
+    for (let i = 0; i < 5; i++) boxes.push(leaf("frame", cfx + 170 + i * 260, cfy + 260, 120, 100, i % 2 ? GREEN : LEAF2));
+    const px = 8300, py = 3300;   // compost bin: slatted sides, a lid
+    for (const o of [[0, 0, 1000, 30], [0, 970, 1000, 30]]) for (let r = 0; r < 4; r++) boxes.push(box("bin", [px + o[0], py + o[1], 40 + r * 210], [o[2], o[3], 170], { tone: 0.3 + r * 0.15 }));
+    for (const x of [0, 970]) for (let r = 0; r < 4; r++) boxes.push(box("bin", [px + x, py + 30, 40 + r * 210], [30, 940, 170], { tone: 0.35 + r * 0.12 }));
+    boxes.push(box("bin", [px + 40, py + 40, 20], [920, 920, 700], { mat: "prop", color: [30, 40, 26], tone: 0.5 }), box("bin", [px - 40, py - 40, 880], [1080, 1080, 40], { mat: "prop", color: [350, 30, 30], tone: 0.5 }));
+    boxes.push(box("butt", [8700, 2200, 0], [520, 520, 900], { mat: "prop", color: [140, 34, 28], tone: 0.5 }), box("butt", [8680, 2180, 900], [560, 560, 50], { mat: "prop", color: [140, 36, 22], tone: 0.5 }));
+    boxes.push(box("shed", [8100, 300, 0], [1700, 1500, 1900], { tone: 0.35 }), box("shed", [8000, 200, 1900], [1900, 1700, 90], { mat: "prop", color: [8, 25, 30], tone: 0.5 }), box("shed", [8150, 1790, 0], [420, 20, 1300], { mat: "frame", tone: 0.6 }));
+    boxes.push(box("tree", [4650, 5250, 0], [200, 200, 1100], { mat: "frame", tone: 0.5 }));
+    for (const [dx, dy, dz, s] of [[-250, -250, 1000, 600], [250, -200, 1050, 600], [-200, 250, 1050, 620], [250, 250, 1000, 580], [0, 0, 1450, 640]]) boxes.push(box("tree", [4750 + dx - s / 2, 5350 + dy - s / 2, dz], [s, s, s * 0.8], { mat: "prop", color: [100, 38, 44 + dz % 7], tone: 0.5 }));
+    for (const [dx, dy, dz] of [[-350, 120, 1250], [380, 90, 1300], [-100, -380, 1150]]) boxes.push(bloom("tree", 4750 + dx, 5350 + dy, dz, [4, 74, 50], 120));
+    // the plot: corner posts and string
+    const P = [[-250, -250], [9950, -250], [9950, 6850], [-250, 6850]];
+    P.forEach(([x, y]) => boxes.push(box("plot", [x - 40, y - 40, 0], [80, 80, 480], { mat: "frame", tone: 0.5 })));
+    paths.push(path("plot", [...P, P[0]].map(([x, y]) => [x, y, 420]), { w: 10, color: "#f7f1e1", keep: true }));
+    // framed so the garden sits in the top half (the headline goes underneath), and wide enough to fill a phone or a desktop banner
+    return ISO.scene({ boxes, paths, sheets, annotations: [], pad: 0.02, shadow: false, className: "wp-art", par: "xMidYMid slice", title: "A veg garden, planned: raised beds, a bean wigwam, a cold frame, compost and a shed",
+      viewBox: (x, y, w, h) => { const s = w * 1.42, cx = x + w / 2 + w * 0.02, cy = y + h / 2; return [cx - s / 2, cy - s * 0.37, s, s]; } });
+  }
+
   // ---- the render: which groups show at a stage -------------------------------------------------------------
   function render(id, stage, plain) {
     const spec = M[id]; if (!spec) return "";
@@ -403,5 +455,5 @@ const BUILD3D = (() => {
     // frame every step of a guide the same: round everything that ever appears in it
     return ISO.scene({ frame: plain ? null : [...groups], boxes: m.boxes, paths, sheets: m.sheets, hide, focus: focus && focus.length ? focus : null, annotations: plain ? [] : cur.ann || [], title: spec.title || id, pad: plain ? 0.06 : 0.07 });
   }
-  return { models: M, render, has: (id) => !!M[id] };
+  return { models: M, render, hero, has: (id) => !!M[id] };
 })();
