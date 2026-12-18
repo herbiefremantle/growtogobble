@@ -585,11 +585,15 @@ def clear_sample(user=Depends(auth.current_user)):
         return garden.payload(conn, _fresh(conn, user))
 
 
-@app.get("/api/builds/raised_bed")
-def raised_bed_for_size(length: int = 2400, width: int = 1200, height: int = 300, stock: int = 2400):
-    """The raised bed guide worked out for a size (mm) - every measurement, the cut list and the shopping list."""
-    from . import raised_bed
-    return raised_bed.with_links(raised_bed.guide(length, width, height, stock))
+@app.get("/api/builds/{build_id}")
+def build_for_size(build_id: str, request: Request):
+    """A Build It guide worked out for your own size - every measurement, the cut list and the shopping list."""
+    from . import builds, raised_bed, sized_builds
+    if build_id not in sized_builds.GUIDES:
+        raise HTTPException(404, "That guide doesn't change with size")
+    g = raised_bed.with_links(sized_builds.make(build_id, sized_builds.parse(build_id, dict(request.query_params))))
+    g["hero"] = (builds.STATIC / build_id / "hero.jpg").exists()
+    return g
 
 
 @app.get("/api/plants")

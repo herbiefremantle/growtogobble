@@ -300,14 +300,35 @@ def guide(length=None, width=None, height=None, stock=None):
     notes = []
     if H >= 450:
         notes.append("A deep bed needs a lot of compost. To save money, put logs, sticks and old leaves in the bottom first.")
+    fields = [
+        {"key": "length", "label": "Length", "type": "number", "unit": "mm", "min": LIMITS["length"][0], "max": LIMITS["length"][1], "step": 100, "value": L},
+        {"key": "width", "label": "Width", "type": "number", "unit": "mm", "min": LIMITS["width"][0], "max": LIMITS["width"][1], "step": 50, "value": W,
+         "help": "No wider than 1.2m, or you can't reach the middle."},
+        {"key": "height", "label": "Height", "type": "select", "value": H, "options": [{"v": h, "label": f"{h}mm ({h // 150} board{'s' if h > 150 else ''})"} for h in LIMITS["height"]]},
+        {"key": "stock", "label": "Board length", "type": "select", "value": STOCK, "options": [{"v": x, "label": f"{x / 1000:g}m"} for x in LIMITS["stock"] if x >= L]},
+    ]
+    facts_list = [["Size when finished", facts["size"], "long x wide x tall"], ["How hard", facts["level"], "some jobs need two people"],
+                  ["Time", facts["time"], "not counting filling"], ["Cost", f"about £{total:g}", "wood, screws and compost"],
+                  ["Wood", facts["boards"], "boards and posts"], ["Compost to fill it", facts["soil"], f"{facts['area']} of bed"]]
+    for c in cuts:
+        c["size_text"] = f"{c['len']} x {c['w']} x {c['t']}"
     return {
+        "fields": fields, "facts_list": facts_list,
         "size": s, "name": "Raised bed", "facts": facts, "materials": materials, "tools": tools, "steps": steps, "joints": joints, "safety": safety,
         "cuts": cuts, "plan": {"boards": board_plan, "posts": post_plan, "stock": STOCK, "used": round(used * 100)},
         "total": total, "notes": notes, "diag": diag, "mid_posts": mid, "limits": LIMITS,
     }
 
 
+def build(params=None):
+    """The guide for a set of sizes given as a dict (from the page or the API)."""
+    p = params or {}
+    return guide(p.get("length"), p.get("width"), p.get("height"), p.get("stock"))
+
+
 def _cost(m):
+    if m.get("optional"):
+        return 0.0
     if m.get("choose"):
         return m["choose"][0]["price"]
     return m["packs"] * m["price"]

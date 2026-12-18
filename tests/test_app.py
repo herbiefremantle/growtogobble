@@ -1402,3 +1402,36 @@ def test_raised_bed_guide_follows_the_size(client):
         assert all(os.path.exists(f"static/builds/raised_bed/{s['img']}.jpg") for s in g["steps"])  # every step has its picture
     assert raised_bed.clean(9999, 50, 200, 1)["length"] == 3600 and raised_bed.clean(9999, 50, 200, 1)["width"] == 600
     assert raised_bed.clean(9999, 50, 200, 1)["height"] == 150 and raised_bed.clean(9999, 50, 200, 1)["stock"] == 3600
+
+
+def test_sized_build_guides_follow_their_sizes(client):
+    import math, os
+    from app import sized_builds
+    cases = {
+        "compost_bin": [{}, {"bays": 3, "pallet": 800}, {"bays": 2}],
+        "bean_wigwam": [{}, {"canes": 6, "length": 1800, "circle": 800}, {"canes": 10, "circle": 1200}],
+        "tomato_stakes": [{}, {"plants": 1}, {"plants": 12, "length": 2100, "gap": 600}],
+        "hoop_tunnel": [{}, {"length": 3600, "width": 600, "shape": "tall", "cover": "mesh"}, {"length": 1200, "shape": "low", "cover": "netting"}],
+    }
+    for gid, sets in cases.items():
+        for params in sets:
+            g = client.get(f"/api/builds/{gid}", params=params).json()
+            assert g["steps"] and g["tools"] and g["materials"] and g["facts_list"] and g["fields"] and g["total"] > 0, (gid, params)
+            for st in g["steps"]:
+                assert st["bullets"] and all(len(b.split()) <= 40 for b in st["bullets"]), (gid, st["title"])  # short bullets
+                assert st["why"] and st["check"] and st["spec"].startswith("["), (gid, st["title"])
+                if st["img"]:
+                    path = st["img"][3:] if st["img"].startswith("../") else f"{gid}/{st['img']}"
+                    assert os.path.exists(f"static/builds/{path}.jpg"), (gid, st["img"])
+            for m in g["materials"]:
+                for it in m.get("choose") or [m]:
+                    assert it.get("free") or it["links"], (gid, it["name"])
+            assert [f["value"] for f in g["fields"]] == [g["size"][f["key"]] for f in g["fields"]]
+    b = client.get("/api/builds/compost_bin", params={"bays": 3}).json()
+    assert any("10 pallets" in s["text"] for s in b["steps"])  # 3 bays: 3 back + 3 front + 2 dividers + 2 sides
+    h = client.get("/api/builds/hoop_tunnel", params={"width": 1200, "shape": "std"}).json()
+    assert abs(sized_builds.arc(1200, 600) - math.pi * 600) < 1  # a half-circle hoop
+    assert any("1890mm" in s["text"] or "1.9m" in s["text"] for s in h["steps"])
+    w = client.get("/api/builds/bean_wigwam", params={"canes": 8, "length": 2400, "circle": 1000}).json()
+    assert "2090mm" in w["facts_list"][0][1]  # 2.4m canes, 25cm in the ground, in a 1m circle
+    assert client.get("/api/builds/cold_frame").status_code == 404

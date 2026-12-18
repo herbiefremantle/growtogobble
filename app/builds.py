@@ -7,7 +7,11 @@ shop links), the tools, and the steps. Every step has a picture, drawn by the ap
 Prices are rough, for budgeting - shops change them. Shop links search the shop for that item, so they don't break
 when a product sells out, and they go through shops.py, so affiliate codes are added in one place.
 """
-from . import raised_bed, shops
+from pathlib import Path
+
+from . import raised_bed, shops, sized_builds
+
+STATIC = Path(__file__).resolve().parent.parent / "static" / "builds"
 
 # what a build does for a plant: holds it up, protects it, starts it off - or (bed, garden) isn't for any one plant
 ROLE = {"raised_bed": "bed", "bean_wigwam": "support", "pea_frame": "support",
@@ -312,11 +316,12 @@ def payload():
             m.pop("shops", None)
             mats.append(m)
         extra = {}
-        if b["id"] == "raised_bed":  # worked out for a size: the default one here, any other from /api/builds/raised_bed
-            g = raised_bed.with_links(raised_bed.guide())
+        if b["id"] in sized_builds.GUIDES:  # worked out for a size: the default one here, any other from /api/builds/<id>
+            g = raised_bed.with_links(sized_builds.make(b["id"]))
+            g["hero"] = (STATIC / b["id"] / "hero.jpg").exists()
             mats = g["materials"]
-            b = dict(b, size=g["facts"]["size"], time=g["facts"]["time"], steps=g["steps"], tools=[t["name"] for t in g["tools"]], tips=g["safety"])
-            extra = {"sized": True, "guide": g}
+            b = dict(b, size=g["facts_list"][0][1], time=g["facts_list"][2][1], steps=g["steps"], tools=[t["name"] for t in g["tools"]], tips=g["safety"])
+            extra = {"sized": True, "guide": g, "hero": g["hero"]}
         steps = [dict(st, check=st.get("check") or CHECKS.get(b["id"], [""] * len(b["steps"]))[i]) for i, st in enumerate(b["steps"])]
         b2 = dict(b, **extra, steps=steps, materials=mats, total=round(sum(m["cost"] for m in mats), 2), role=ROLE[b["id"]], notes=NOTES.get(b["id"], {}))
         b2["for"] = _for(b)
