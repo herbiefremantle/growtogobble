@@ -585,6 +585,13 @@ def clear_sample(user=Depends(auth.current_user)):
         return garden.payload(conn, _fresh(conn, user))
 
 
+@app.get("/api/builds/raised_bed")
+def raised_bed_for_size(length: int = 2400, width: int = 1200, height: int = 300, stock: int = 2400):
+    """The raised bed guide worked out for a size (mm) - every measurement, the cut list and the shopping list."""
+    from . import raised_bed
+    return raised_bed.with_links(raised_bed.guide(length, width, height, stock))
+
+
 @app.get("/api/plants")
 def plant_list(request: Request):
     user = None

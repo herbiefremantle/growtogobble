@@ -4021,9 +4021,10 @@ function shopPage() {
 // ---- Build It: supports, covers, beds and a cold frame, step by step --------------------------------------
 // Every step has a 3D drawing of the build so far, with the newest part picked out (static/iso.js draws them, and
 // static/iso-builds.js has each guide's parts). plain: the finished thing, for thumbnails - no highlight, no labels.
-// builds with painted pictures (static/builds/<id>/hero.jpg and step1.jpg...): shown when the Photos button is on
-const BUILD_PICS = { cold_frame: 5 };
-const buildArt = (id, stage, plain) => BUILD_PICS[id] && showPhotos && (plain || (stage >= 1 && stage <= BUILD_PICS[id]))
+// builds with painted pictures (static/builds/<id>/hero.jpg and step1.jpg...), shown in place of the 3D drawing; a guide
+// is listed here once ALL its pictures are in (the number is how many steps it has)
+const BUILD_PICS = { cold_frame: 5, raised_bed: 6 };
+const buildArt = (id, stage, plain) => BUILD_PICS[id] && (plain || (stage >= 1 && stage <= BUILD_PICS[id]))
   ? `<div class="iso-wrap"><img class="build-pic" src="/static/builds/${id}/${plain ? "hero" : "step" + stage}.jpg" alt="${plain ? "The finished build" : "Step " + stage}" loading="lazy"></div>`
   : `<div class="iso-wrap">${BUILD3D.render(id, stage, plain)}</div>`;
 const buildById = (id) => S.cat.build.builds.find((b) => b.id === id);
@@ -4067,8 +4068,8 @@ const buildNote = (b, p) => (b.id === "hoop_tunnel" ? `cover it with ${coverFor(
 const buildChip = (b, label) => `<a class="btn small" href="#/build?${b.id}">🔨 ${esc(label || "How to build " + b.name.toLowerCase())}</a>`;
 
 function buildPage() {
-  const id = (location.hash.split("?")[1] || "").trim();
-  if (id && buildById(id)) return buildDetail(buildById(id));
+  const [id, tab] = (location.hash.split("?")[1] || "").trim().split("/");
+  if (id && buildById(id)) return buildById(id).sized ? sizedBuild(buildById(id), tab) : buildDetail(buildById(id));
   const need = buildsYouNeed();
   const card = (b, extra = "") => `<a class="build-card" href="#/build?${b.id}"><span class="build-thumb">${buildArt(b.id, b.steps.length, true)}</span>
     <span class="build-t"><b>${esc(b.name)}</b><span class="small muted">${b.level} · ${esc(b.time)} · ${buildCost(b)}</span>${extra}</span></a>`;
@@ -4078,6 +4079,107 @@ function buildPage() {
     ${S.cat.build.sections.map((sec) => `<div class="section-title"><h2>${esc(sec.name)}</h2></div>
       <div class="build-grid">${S.cat.build.builds.filter((b) => b.section === sec.id).map((b) => card(b, `<span class="small muted build-for">${b.for.length ? "For " + b.for.slice(0, 5).map((x) => plant(x).emoji).join(" ") : esc(b.good_for.charAt(0).toUpperCase() + b.good_for.slice(1))}</span>`)).join("")}</div>`).join("")}
     <p class="small muted" style="margin-top:14px">Prices are rough, to help you budget - shops change them.</p>`;
+}
+
+// ---- sized guides (the raised bed): you give the size, every measurement, the cut list and the prices follow ----------------
+const mmTxt = (n) => (n >= 1000 && n % 100 === 0 ? n / 1000 + "m" : n + "mm");
+const SIZED_TABS = [["overview", "Overview"], ["find", "What to find"], ["tools", "Tools"], ["cut", "Cut list"], ["build", "Build steps"], ["safety", "Safety"]];
+const SIZE_KEY = "gtg-size-";
+const sizeGuides = {};
+function savedSize(b) {
+  let o = {}; try { o = JSON.parse(localStorage.getItem(SIZE_KEY + b.id) || "{}"); } catch (e) { /* private mode */ }
+  return { ...b.guide.size, ...o };
+}
+async function guideFor(b, sz) {
+  const same = ["length", "width", "height", "stock"].every((k) => sz[k] === b.guide.size[k]);
+  if (same) return b.guide;
+  const key = [sz.length, sz.width, sz.height, sz.stock].join("x");
+  if (!sizeGuides[key]) {
+    const r = await fetch(`/api/builds/${b.id}?length=${sz.length}&width=${sz.width}&height=${sz.height}&stock=${sz.stock}`);
+    if (!r.ok) return b.guide;
+    sizeGuides[key] = await r.json();
+  }
+  return sizeGuides[key];
+}
+function matsHtml(materials) {
+  const linkRow = (links) => `<div class="mat-links">${links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="sponsored noopener">${esc(l.shop)}</a>`).join("")}</div>`;
+  return materials.map((m) => m.choose
+    ? `<div class="mat"><div class="mat-row"><b>${esc(m.name)}</b><span>${money(m.cost)}+</span></div>
+        ${m.choose.map((c) => `<div class="mat-choice"><div class="mat-row"><span>${esc(c.name)}<span class="small muted" style="display:block">for ${esc(c.for)}</span></span><span>${money(c.price)}</span></div>${linkRow(c.links)}</div>`).join("")}</div>`
+    : `<div class="mat"><div class="mat-row"><span><b>${esc(m.name)}</b><span class="small muted" style="display:block">${m.free ? esc(m.pack) : `${m.qty > 1 ? "need " + m.qty + " · " : ""}${m.packs > 1 ? m.packs + " × " : ""}${esc(m.pack)}`}${m.note ? " · " + esc(m.note) : ""}</span></span>
+        <span>${m.free ? "Free" : money(m.cost)}</span></div>${m.links ? linkRow(m.links) : ""}</div>`).join("");
+}
+// a step's picture: only if it has one that shows how to do it
+const sizedArt = (b, st) => (st.img ? `<img class="build-pic" src="/static/builds/${b.id}/${st.img}.jpg" alt="" loading="lazy">` : "");
+const heroPic = (b) => `<img class="build-pic" src="/static/builds/${b.id}/hero.jpg" alt="What the finished ${esc(b.name.toLowerCase())} looks like" width="1000" height="746">`;
+
+async function sizedBuild(b, tab) {
+  tab = SIZED_TABS.some((t) => t[0] === tab) ? tab : "overview";
+  const sz = savedSize(b);
+  const g = await guideFor(b, sz);
+  if (!location.hash.startsWith("#/build?" + b.id)) return; // they've moved on while it loaded
+  const sizeLine = `<div class="small muted size-line">For ${esc(g.facts.size)} · <a href="#/build?${b.id}">Change size</a></div>`;
+  const tabs = `<nav class="btabs" aria-label="Guide sections">${SIZED_TABS.map(([k, l], i) => `<a href="#/build?${b.id}/${k}" class="${k === tab ? "on" : ""}" ${k === tab ? 'aria-current="page"' : ""}><small>${i + 1}</small> ${l}</a>`).join("")}</nav>`;
+  let body = "";
+  if (tab === "overview") {
+    const f = g.facts, opt = (v, cur, label) => `<option value="${v}" ${v === cur ? "selected" : ""}>${label}</option>`;
+    body = `<div class="build-hero">${heroPic(b)}</div><p class="small muted" style="margin:6px 2px 14px">This is what your bed will look like when it's finished. All the measurements in this guide change to fit your size.</p>
+      <p>${esc(b.why)}</p>
+      <div class="bfacts">${[["Size when finished", f.size, "long × wide × tall"], ["How hard", f.level, "some jobs need two people"], ["Time", f.time, "not counting filling"], ["Cost", "about " + money(g.total), "wood, screws and compost"],
+        ["Wood", f.boards, "boards and posts"], ["Compost to fill it", f.soil, f.area + " of bed"]].map(([k, v, s2]) => `<div><small>${k}</small><b>${esc(v)}</b><span class="small muted">${esc(s2)}</span></div>`).join("")}</div>
+      <div class="card sizebox"><small class="kicker">CUSTOMISE</small><h2>Make it your size</h2>
+        <p class="small muted" style="margin-top:0">Change a size and the list of wood, the cost and every measurement in the steps change to match.</p>
+        <div class="sizegrid">
+          <label><span>Length <span class="muted">(mm)</span></span><input id="sz-l" type="number" inputmode="numeric" min="${g.limits.length[0]}" max="${g.limits.length[1]}" step="100" value="${g.size.length}"></label>
+          <label><span>Width <span class="muted">(mm)</span></span><input id="sz-w" type="number" inputmode="numeric" min="${g.limits.width[0]}" max="${g.limits.width[1]}" step="50" value="${g.size.width}"></label>
+          <label><span>Height</span><select id="sz-h">${g.limits.height.map((h) => opt(h, g.size.height, `${h}mm (${h / 150} board${h > 150 ? "s" : ""})`)).join("")}</select></label>
+          <label><span>Board length</span><select id="sz-s">${g.limits.stock.filter((x) => x >= g.size.length).map((x) => opt(x, g.size.stock, x / 1000 + "m")).join("")}</select></label></div>
+        <p class="small muted" style="margin:8px 0 0">Length ${g.limits.length[0]}–${g.limits.length[1]}mm, width ${g.limits.width[0]}–${g.limits.width[1]}mm (any wider and you can't reach the middle).</p>
+        <div class="row" style="margin-top:10px"><button class="btn small" id="sz-reset">Back to ${mmTxt(b.guide.size.length)} × ${mmTxt(b.guide.size.width)}</button></div>
+        ${g.notes.map((n) => `<p class="small" style="margin:10px 0 0">⚠️ ${esc(n)}</p>`).join("")}</div>`;
+  } else if (tab === "find") {
+    body = `${sizeLine}<div class="section-title"><h2>What you need</h2><span class="small muted">about ${money(g.total)}</span></div>
+      <div class="card mats">${matsHtml(g.materials)}<div class="mat-row mat-total"><b>Total</b><b>about ${money(g.total)}</b></div></div>
+      <p class="small muted">Prices are rough, to help you budget - shops change them.</p>`;
+  } else if (tab === "tools") {
+    body = `${sizeLine}<div class="section-title"><h2>Tools</h2></div><div class="card"><ul class="toollist">${g.tools.map((t) => `<li><b>${esc(t.name)}</b><span class="small muted">${esc(t.why)}</span></li>`).join("")}</ul></div>`;
+  } else if (tab === "cut") {
+    const bar = (boards, label) => boards.map((bd, i) => `<div class="cutbar-wrap"><div class="small muted">${label} ${i + 1} · ${mmTxt(bd.stock)}</div>
+      <div class="cutbar">${bd.cuts.map(([p, l]) => `<span class="cut c-${p}" style="flex:${l}" title="${p} ${l}mm">${p} ${l}</span>`).join("")}<span class="cut off" style="flex:${Math.max(bd.offcut, 20)}"></span></div></div>`).join("");
+    body = `${sizeLine}<div class="section-title"><h2>Every piece you need</h2></div>
+      <div class="card" style="padding:0;overflow:hidden"><table class="cuttable"><thead><tr><th>Piece</th><th>How many</th><th>Length × width × thickness (mm)</th></tr></thead><tbody>${g.cuts.map((c) => `<tr><td><b>${c.id}</b> ${esc(c.name)}<span class="small muted" style="display:block">${esc(c.what)}</span></td><td>${c.qty}</td><td>${c.len} × ${c.w} × ${c.t}</td></tr>`).join("")}</tbody></table></div>
+      <ul class="small muted" style="padding-left:18px">${g.cuts.map((c) => `<li><b>${c.id}</b>: ${esc(c.note)}</li>`).join("")}</ul>
+      <div class="section-title"><h2>How to cut each board</h2></div>
+      <p class="small muted" style="margin-top:0">${g.plan.boards.length} board${g.plan.boards.length > 1 ? "s" : ""} of ${mmTxt(g.plan.stock)}, using ${g.plan.used}% of the wood. Each saw cut takes about 3mm. Cut the longest pieces first.</p>
+      <div class="card">${bar(g.plan.boards, "Board")}<h3 style="margin:14px 0 6px">Posts</h3>${bar(g.plan.posts, "Length")}
+        <p class="small muted" style="margin:10px 0 0">Pieces are drawn to scale. The grey end is left over - keep offcuts for testing the drill and as spacers.</p></div>`;
+  } else if (tab === "build") {
+    const n = g.steps.length, bs = { ...b, steps: g.steps, name: b.name };
+    body = `${sizeLine}<div class="section-title"><h2>${n} steps, one job each</h2></div>
+      <div class="card build-progress"><div class="row" style="justify-content:space-between"><b id="bp-text"></b><button class="btn small primary" id="workshop">▶ Big text, swipe through</button></div>
+        <div class="progress" style="margin-top:8px"><i id="bp-bar" style="width:0"></i></div></div>
+      <div class="section-title"><h2>The joints you'll use</h2></div>
+      <div class="jointstrip">${g.joints.map((j) => `<div class="card joint"><b>${esc(j.name)}</b><span class="jlabel">${esc(j.label)}</span><span class="small muted">${esc(j.text)}</span></div>`).join("")}</div>
+      ${g.steps.map((st, i) => `<article class="bstep" id="bstep-${i}">${st.img ? `<div class="bstep-art">${sizedArt(b, st)}</div>` : ""}
+        <div class="bstep-body"><p><b class="step-n">${i + 1}</b><span><b class="step-t">${esc(st.title)}</b></span></p><ul class="dolist">${st.bullets.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+          <div class="why"><small>WHY THIS MATTERS</small>${esc(st.why)}</div>
+          <label class="bstep-check"><input type="checkbox" data-bstep="${i}"> <span><small>CHECK BEFORE MOVING ON</small>${esc(st.check)}</span></label></div></article>`).join("")}`;
+    view.innerHTML = `<a href="#/build" class="small" style="text-decoration:none">‹ Build It</a><h1 style="margin-top:6px">${esc(b.name)}</h1>${tabs}${body}`;
+    window.scrollTo(0, 0); wireBuildSteps(bs); return;
+  } else {
+    body = `${sizeLine}<div class="section-title"><h2>Stay safe</h2></div><div class="card"><ul style="margin:0;padding-left:18px">${g.safety.map((t) => `<li style="margin:6px 0">${esc(t)}</li>`).join("")}</ul></div>`;
+  }
+  view.innerHTML = `<a href="#/build" class="small" style="text-decoration:none">‹ Build It</a><h1 style="margin-top:6px">${esc(b.name)}</h1>${tabs}${body}`;
+  window.scrollTo(0, 0);
+  if (tab === "overview") {
+    const save = () => {
+      const v = { length: Number($("#sz-l").value) || g.size.length, width: Number($("#sz-w").value) || g.size.width, height: Number($("#sz-h").value), stock: Number($("#sz-s").value) };
+      try { localStorage.setItem(SIZE_KEY + b.id, JSON.stringify(v)); } catch (e) { /* private mode */ }
+      sizedBuild(b, "overview");
+    };
+    ["#sz-l", "#sz-w", "#sz-h", "#sz-s"].forEach((q) => ($(q).onchange = save));
+    $("#sz-reset").onclick = () => { try { localStorage.removeItem(SIZE_KEY + b.id); } catch (e) { /* private mode */ } sizedBuild(b, "overview"); };
+  }
 }
 
 function buildDetail(b) {
@@ -4135,8 +4237,8 @@ function openWorkshop(b, start, done, after) {
     const st = b.steps[i];
     box.innerHTML = `<div class="ws-top"><span class="small muted">${esc(b.name)}</span><button class="btn small ghost" id="ws-x" aria-label="Close">✕</button></div>
       <div class="ws-dots">${b.steps.map((_, k) => `<i class="${k === i ? "on" : done.has(k) ? "done" : ""}"></i>`).join("")}</div>
-      <div class="ws-art">${buildArt(b.id, st.pic)}</div>
-      <div class="ws-body"><div class="ws-n">Step ${i + 1} of ${n}</div><p class="ws-text">${esc(st.text)}</p>
+      <div class="ws-art">${b.sized ? sizedArt(b, st) : buildArt(b.id, st.pic)}</div>
+      <div class="ws-body"><div class="ws-n">Step ${i + 1} of ${n}</div>${b.sized ? `<div class="ws-text"><b>${esc(st.title)}</b><ul class="dolist">${st.bullets.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>` : `<p class="ws-text">${esc(st.text)}</p>`}
         ${st.check ? `<label class="bstep-check ws-check"><input type="checkbox" id="ws-check" ${done.has(i) ? "checked" : ""}> <span><small>CHECK BEFORE MOVING ON</small>${esc(st.check)}</span></label>` : ""}</div>
       <div class="ws-nav"><button class="btn" id="ws-back" ${i === 0 ? "disabled" : ""}>‹ Back</button><button class="btn primary" id="ws-next">${i === n - 1 ? "Finish ✓" : "Next ›"}</button></div>`;
     $("#ws-x").onclick = close; $("#ws-back").onclick = () => { i = Math.max(0, i - 1); draw(); };

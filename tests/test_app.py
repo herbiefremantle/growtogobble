@@ -1379,3 +1379,26 @@ def test_admin_sees_when_each_user_last_used_the_site(client, monkeypatch):
     client.get("/api/me")
     users = client.get("/api/admin").json()["users"]
     assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:00Z", users[0]["last_active"])
+
+
+def test_raised_bed_guide_follows_the_size(client):
+    import math
+    from app import raised_bed
+    for size in [(2400, 1200, 300, 2400), (1200, 600, 150, 2400), (3600, 1200, 450, 3600), (1800, 900, 300, 2400), (3000, 1000, 450, 2400)]:
+        g = client.get("/api/builds/raised_bed", params=dict(zip(("length", "width", "height", "stock"), size))).json()
+        L, W, H = g["size"]["length"], g["size"]["width"], g["size"]["height"]
+        layers = H // 150
+        cuts = {c["id"]: c for c in g["cuts"]}
+        assert cuts["A"]["len"] == L and cuts["B"]["len"] == W - 76 and cuts["C"]["len"] == H + 100
+        assert cuts["A"]["qty"] == cuts["B"]["qty"] == 2 * layers
+        assert cuts["C"]["qty"] == 4 + 2 * g["mid_posts"] and (g["mid_posts"] > 0) == (L > 1800)
+        assert g["size"]["stock"] >= L  # a board is at least as long as the bed
+        placed = sorted(l for b in g["plan"]["boards"] for _, l in b["cuts"])
+        assert placed == sorted([L] * 2 * layers + [W - 76] * 2 * layers)  # every board piece is on the cutting plan
+        text = " ".join(s["text"] for s in g["steps"])
+        assert f"{round(math.hypot(L, W))}mm" in text  # the square check uses this size's diagonal
+        assert len(g["steps"]) == 13 and all(s["why"] and s["check"] for s in g["steps"])
+        import os
+        assert all(os.path.exists(f"static/builds/raised_bed/{s['img']}.jpg") for s in g["steps"])  # every step has its picture
+    assert raised_bed.clean(9999, 50, 200, 1)["length"] == 3600 and raised_bed.clean(9999, 50, 200, 1)["width"] == 600
+    assert raised_bed.clean(9999, 50, 200, 1)["height"] == 150 and raised_bed.clean(9999, 50, 200, 1)["stock"] == 3600

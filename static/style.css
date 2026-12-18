@@ -1058,3 +1058,38 @@ svg.plot .grp-tag { fill: #fff; font-weight: 800; paint-order: stroke; stroke: r
 :root .wp-formwrap .btn.primary:hover { background: var(--ink); opacity: .92; }
 .wp-foot { display: grid; gap: 8px; text-align: center; margin: 22px 20px 8px; font-size: 14px; color: var(--muted); }
 .wp-foot a { color: var(--forest); font-weight: 700; }
+
+/* sized build guides (raised bed): tabs, facts, size box, cut list, steps */
+.btabs { display: flex; gap: 8px; overflow-x: auto; margin: 4px -16px 14px; padding: 2px 16px 6px; scrollbar-width: none; }
+.btabs::-webkit-scrollbar { display: none; }
+.btabs a { flex: 0 0 auto; padding: 9px 16px; border-radius: 999px; text-decoration: none; color: var(--muted); font-weight: 700; font-size: 15px; white-space: nowrap; }
+.btabs a small { opacity: .6; margin-right: 2px; }
+.btabs a.on { background: var(--ink); color: var(--bg); } .btabs a.on small { opacity: .75; }
+.size-line { margin: 0 2px 8px; } .size-line a { font-weight: 700; }
+.bfacts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+.bfacts > div { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.bfacts small, .kicker { font-size: 10.5px; letter-spacing: .1em; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+.bfacts b { font-family: var(--display); font-size: 19px; line-height: 1.2; }
+.sizebox h2 { margin: 2px 0 6px; font-size: 22px; }
+.sizegrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sizegrid label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 14px; }
+.sizegrid input, .sizegrid select { font: inherit; font-size: 17px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: inherit; width: 100%; box-sizing: border-box; }
+.toollist { list-style: none; margin: 0; padding: 0; } .toollist li { padding: 10px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; } .toollist li:last-child { border: 0; }
+.cuttable { width: 100%; border-collapse: collapse; font-size: 15px; }
+.cuttable th { text-align: left; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 10px 14px; background: var(--bg-2); }
+.cuttable td { padding: 10px 14px; border-top: 1px solid var(--line); vertical-align: top; }
+.cutbar-wrap { margin: 8px 0; } .cutbar { display: flex; gap: 2px; height: 34px; margin-top: 3px; }
+.cut { overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; border-radius: 4px; color: #1d2a22; white-space: nowrap; min-width: 0; }
+.cut.c-A { background: #d9c08b; } .cut.c-B { background: #a8c79a; } .cut.c-C { background: #e3a98a; } .cut.off { background: repeating-linear-gradient(45deg, var(--bg-2), var(--bg-2) 4px, var(--line) 4px, var(--line) 5px); }
+.jointstrip { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px 14px; padding: 2px 16px 8px; scroll-snap-type: x mandatory; }
+.joint { flex: 0 0 78%; max-width: 320px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 6px; margin: 0; }
+.jlabel { display: inline-block; align-self: flex-start; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--bg-2); border: 1px solid var(--line); }
+.step-t { font-family: var(--display); font-size: 19px; }
+.why { font-size: 14.5px; line-height: 1.45; margin: 0 0 12px; padding: 0 2px; color: var(--muted); }
+.why small { display: block; font-size: 10.5px; letter-spacing: .08em; font-weight: 800; color: var(--forest); margin-bottom: 2px; }
+.sline { display: block; margin-top: 8px; } .step-t { display: block; }
+.dolist { margin: 0 0 14px; padding: 0 0 0 2px; list-style: none; }
+.dolist li { position: relative; padding: 0 0 0 22px; margin: 0 0 9px; font-size: 16.5px; line-height: 1.45; }
+.dolist li::before { content: ""; position: absolute; left: 4px; top: .55em; width: 8px; height: 8px; border-radius: 50%; background: var(--forest-2, #2f8f5b); }
+.bstep-body > p { margin-bottom: 8px; }
+.ws-text .dolist li { font-size: 21px; margin-bottom: 14px; padding-left: 28px; } .ws-text b { display: block; font-size: 24px; margin-bottom: 12px; }

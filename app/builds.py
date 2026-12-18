@@ -7,7 +7,7 @@ shop links), the tools, and the steps. Every step has a picture, drawn by the ap
 Prices are rough, for budgeting - shops change them. Shop links search the shop for that item, so they don't break
 when a product sells out, and they go through shops.py, so affiliate codes are added in one place.
 """
-from . import shops
+from . import raised_bed, shops
 
 # what a build does for a plant: holds it up, protects it, starts it off - or (bed, garden) isn't for any one plant
 ROLE = {"raised_bed": "bed", "bean_wigwam": "support", "pea_frame": "support",
@@ -27,8 +27,8 @@ DIY = ["bq", "wickes", "amazon"]
 
 BUILDS = [
     {"id": "raised_bed", "name": "Raised bed", "emoji": "🟫", "section": "beds", "level": "Medium", "time": "2-3 hours", "size": "1.2 x 2.4m, 30cm deep",
-     "why": "A raised bed warms up quicker in spring, drains well, and keeps paths and beds apart, so you never tread on the "
-            "soil you grow in. 1.2m wide means you can reach the middle from either side.",
+     "why": "A raised bed is a big wooden box full of soil. Plants grow well in it, the soil warms up sooner in spring, and you never have to walk on the soil. "
+            "Make it no wider than 1.2m, so you can reach the middle from either side.",
      "for": [], "any_crop": True, "good_for": "any veg - start here if you haven't got a bed yet", "lead_weeks": 3, "needs_no_bed": True,
      "materials": [
          {"name": "Treated timber boards, 150 x 38mm x 2.4m", "qty": 6, "pack": "each", "packs": 6, "price": 10.0, "search": "treated timber board 150 x 38mm 2.4m", "shops": DIY,
@@ -311,8 +311,14 @@ def payload():
             m["cost"] = _cost(m)
             m.pop("shops", None)
             mats.append(m)
-        steps = [dict(st, check=CHECKS.get(b["id"], [""] * len(b["steps"]))[i]) for i, st in enumerate(b["steps"])]
-        b2 = dict(b, steps=steps, materials=mats, total=round(sum(m["cost"] for m in mats), 2), role=ROLE[b["id"]], notes=NOTES.get(b["id"], {}))
+        extra = {}
+        if b["id"] == "raised_bed":  # worked out for a size: the default one here, any other from /api/builds/raised_bed
+            g = raised_bed.with_links(raised_bed.guide())
+            mats = g["materials"]
+            b = dict(b, size=g["facts"]["size"], time=g["facts"]["time"], steps=g["steps"], tools=[t["name"] for t in g["tools"]], tips=g["safety"])
+            extra = {"sized": True, "guide": g}
+        steps = [dict(st, check=st.get("check") or CHECKS.get(b["id"], [""] * len(b["steps"]))[i]) for i, st in enumerate(b["steps"])]
+        b2 = dict(b, **extra, steps=steps, materials=mats, total=round(sum(m["cost"] for m in mats), 2), role=ROLE[b["id"]], notes=NOTES.get(b["id"], {}))
         b2["for"] = _for(b)
         if b.get("ready_made"):
             b2["ready_made"] = dict(b["ready_made"], links=shops.build_links(b["ready_made"]["search"], GARDEN))
