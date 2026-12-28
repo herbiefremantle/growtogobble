@@ -129,6 +129,7 @@ img.photo { width:100%; max-height:380px; object-fit:cover; border-radius:16px; 
 img.pic, svg.plan { display:block; width:100%; max-width:560px; height:auto; border-radius:14px; margin:8px 0; }
 svg.plan { background:#fff; color:#1d2a1f; }
 ol.howsteps > li { margin-bottom:26px; }
+.grid img.pic { aspect-ratio:4/3; object-fit:cover; }
 table { border-collapse:collapse; width:100%; font-size:.95rem; }
 td, th { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
 .cta { background:var(--soft); border-radius:16px; padding:20px; margin:32px 0; text-align:center; }
