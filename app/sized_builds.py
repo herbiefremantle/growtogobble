@@ -688,11 +688,27 @@ WORDS_ONLY = {
 }
 
 
+from . import more_builds  # noqa: E402  (it uses the helpers above)
+
+GUIDES.update(more_builds.GUIDES)
+
+
 def make(gid, params=None):
     fn, _ = GUIDES[gid]
     g = fn(params or {})
+    if gid == "raised_bed":  # exact drawings in place of pictures that showed the posts in the wrong place
+        z = g["size"]
+        for n, drawing in more_builds.bed_plans(z["length"], z["width"], z["height"], g["mid_posts"]).items():
+            g["steps"][n - 1].update(img=None, svg=drawing)
+    if gid == "hoop_tunnel":  # two flat drawings from the size numbers
+        L, W = g["size"]["length"], g["size"]["width"]
+        n = len(g["cuts"]) and g["cuts"][0]["qty"]
+        along = [150 + round(i * (L - 300) / (n - 1)) for i in range(n)]
+        g["steps"][0]["svg"] = more_builds.cover_chart()
+        g["steps"][2]["svg"] = more_builds.plan_box(L, W, along, [0, W], "Where the hoops go, seen from above",
+                                                    note="from one end: " + ", ".join(f"{x / 10:g}cm" for x in along), pairs_only=True)
     for i, st in enumerate(g["steps"], 1):  # a made picture named for its step number is picked up automatically
-        if not st["img"] and (STATIC / gid / f"s{i:02d}.jpg").exists():
+        if not st["img"] and not st.get("svg") and (STATIC / gid / f"s{i:02d}.jpg").exists():
             st["img"] = f"s{i:02d}"
             st["spec"] = "[MADE] " + st["spec"].split("] ", 1)[-1]
     for i in WORDS_ONLY.get(gid, ()):

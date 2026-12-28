@@ -1399,7 +1399,7 @@ def test_raised_bed_guide_follows_the_size(client):
         assert f"{round(math.hypot(L, W))}mm" in text  # the square check uses this size's diagonal
         assert len(g["steps"]) == 13 and all(s["why"] and s["check"] for s in g["steps"])
         import os
-        assert all(os.path.exists(f"static/builds/raised_bed/{s['img']}.jpg") for s in g["steps"])  # every step has its picture
+        assert all(s["svg"] if not s["img"] else os.path.exists(f"static/builds/raised_bed/{s['img']}.jpg") for s in g["steps"])  # picture or drawing
     assert raised_bed.clean(9999, 50, 200, 1)["length"] == 3600 and raised_bed.clean(9999, 50, 200, 1)["width"] == 600
     assert raised_bed.clean(9999, 50, 200, 1)["height"] == 150 and raised_bed.clean(9999, 50, 200, 1)["stock"] == 3600
 
@@ -1412,11 +1412,16 @@ def test_sized_build_guides_follow_their_sizes(client):
         "bean_wigwam": [{}, {"canes": 6, "length": 1800, "circle": 800}, {"canes": 10, "circle": 1200}],
         "tomato_stakes": [{}, {"plants": 1}, {"plants": 12, "length": 2100, "gap": 600}],
         "hoop_tunnel": [{}, {"length": 3600, "width": 600, "shape": "tall", "cover": "mesh"}, {"length": 1200, "shape": "low", "cover": "netting"}],
+        "pea_frame": [{}, {"length": 1000, "height": 1200}, {"length": 5000}],
+        "broad_bean_string": [{}, {"length": 600, "width": 300}, {"length": 3000, "width": 900}],
+        "bottle_cloche": [{}, {"plants": 1, "bottle": 5}, {"plants": 20}],
+        "cold_frame": [{}, {"length": 900, "depth": 500}],
+        "water_butt": [{}, {"litres": 100, "stand": "bought"}, {"litres": 250}],
     }
     for gid, sets in cases.items():
         for params in sets:
             g = client.get(f"/api/builds/{gid}", params=params).json()
-            assert g["steps"] and g["tools"] and g["materials"] and g["facts_list"] and g["fields"] and g["total"] > 0, (gid, params)
+            assert g["steps"] and g["tools"] and g["materials"] and g["facts_list"] and g["fields"] and (g["total"] > 0 or gid == "bottle_cloche"), (gid, params)
             for st in g["steps"]:
                 assert st["bullets"] and all(len(b.split()) <= 40 for b in st["bullets"]), (gid, st["title"])  # short bullets
                 assert st["why"] and st["check"] and st["spec"].startswith("["), (gid, st["title"])
@@ -1434,4 +1439,4 @@ def test_sized_build_guides_follow_their_sizes(client):
     assert any("1890mm" in s["text"] or "1.9m" in s["text"] for s in h["steps"])
     w = client.get("/api/builds/bean_wigwam", params={"canes": 8, "length": 2400, "circle": 1000}).json()
     assert "2090mm" in w["facts_list"][0][1]  # 2.4m canes, 25cm in the ground, in a 1m circle
-    assert client.get("/api/builds/cold_frame").status_code == 404
+    assert client.get("/api/builds/no_such_build").status_code == 404

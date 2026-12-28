@@ -1095,3 +1095,5 @@ svg.plot .grp-tag { fill: #fff; font-weight: 800; paint-order: stroke; stroke: r
 .ws-text .dolist li { font-size: 21px; margin-bottom: 14px; padding-left: 28px; } .ws-text b { display: block; font-size: 24px; margin-bottom: 12px; }
 .build-emoji { display: flex; align-items: center; justify-content: center; font-size: 56px; min-height: 120px; height: 100%; background: var(--bg-2); border-radius: 12px; }
 .build-thumb .build-emoji { font-size: 40px; min-height: 90px; }
+
+svg.plan { display: block; width: 100%; max-width: 460px; height: auto; margin: 0 auto; }

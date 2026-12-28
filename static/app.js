@@ -4114,7 +4114,7 @@ function matsHtml(materials) {
         <span>${m.free ? "Free" : money(m.cost)}</span></div>${m.links ? linkRow(m.links) : ""}</div>`).join("");
 }
 // a step's picture: only if it has one that shows how to do it
-const sizedArt = (b, st) => (st.img ? `<img class="build-pic" src="/static/builds/${st.img.startsWith("../") ? st.img.slice(3) : b.id + "/" + st.img}.jpg" alt="" loading="lazy">` : "");
+const sizedArt = (b, st) => (st.img ? `<img class="build-pic" src="/static/builds/${st.img.startsWith("../") ? st.img.slice(3) : b.id + "/" + st.img}.jpg" alt="" loading="lazy">` : st.svg || "");  // svg: a diagram our own server drew from the size
 const heroPic = (b) => `<img class="build-pic" src="/static/builds/${b.id}/hero.jpg" alt="What the finished ${esc(b.name.toLowerCase())} looks like" width="1000" height="746">`;
 
 async function sizedBuild(b, tab) {
@@ -4162,7 +4162,7 @@ async function sizedBuild(b, tab) {
         <div class="progress" style="margin-top:8px"><i id="bp-bar" style="width:0"></i></div></div>
       <div class="section-title"><h2>The joints you'll use</h2></div>
       <div class="jointstrip">${g.joints.map((j) => `<div class="card joint"><b>${esc(j.name)}</b><span class="jlabel">${esc(j.label)}</span><span class="small muted">${esc(j.text)}</span></div>`).join("")}</div>
-      ${g.steps.map((st, i) => `<article class="bstep" id="bstep-${i}">${st.img ? `<div class="bstep-art">${sizedArt(b, st)}</div>` : ""}
+      ${g.steps.map((st, i) => `<article class="bstep" id="bstep-${i}">${st.img || st.svg ? `<div class="bstep-art">${sizedArt(b, st)}</div>` : ""}
         <div class="bstep-body"><p><b class="step-n">${i + 1}</b><span><b class="step-t">${esc(st.title)}</b></span></p><ul class="dolist">${st.bullets.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
           <div class="why"><small>WHY THIS MATTERS</small>${esc(st.why)}</div>
           <label class="bstep-check"><input type="checkbox" data-bstep="${i}"> <span><small>CHECK BEFORE MOVING ON</small>${esc(st.check)}</span></label></div></article>`).join("")}`;
