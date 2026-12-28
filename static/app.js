@@ -199,7 +199,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet
 function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
 window.addEventListener("hashchange", () => { if (!updateIfReady()) render(); });
 
-const PAGES = { "": home, garden: gardenPage, calendar: calendarPage, plants: plantsPage, build: buildPage, me: mePage, shop: shopPage, start: onboarding, admin: adminPage };
+const PAGES = { "": home, garden: gardenPage, calendar: calendarPage, plants: plantsPage, build: buildPage, me: mePage, shop: shopPage, start: onboarding, admin: adminPage, howto: howtoPage };
 const PUBLIC = { welcome, login: loginPage, join: joinPage, forgot: forgotPage, reset: resetPage };
 
 // The invite code from a friend's link, kept on this phone until they sign up
@@ -863,6 +863,39 @@ function whenText(job) {
   return "From " + fmt(job.start);
 }
 
+// ---- Picture how-tos: which basic ones go with a job ------------------------------------------------------
+const PULLED = ["carrots", "parsnips", "radish", "beetroot", "onions", "garlic", "leeks", "spring_onions", "potatoes", "sweet_potatoes"];
+const CUT_LEAVES = ["salad", "chard", "kale", "chives", "mint", "basil", "parsley", "coriander", "dill", "thyme", "rosemary", "sage", "oregano"];
+function howtosForJob(job) {
+  const c = job.crop_id ? crop(job.crop_id) : null, p = job.plant_id ? plant(job.plant_id) : null;
+  const text = job.title.toLowerCase();
+  let keys = [];
+  if (job.kind === "sow_in") keys = ["sow_pot", "pot_on"];
+  else if (job.kind === "sow_out") keys = ["sow_ground"];
+  else if (job.kind === "plant_out") keys = c && c.method === "sow_in" ? ["harden_off", "plant_out"] : ["plant_out"];
+  else if (job.kind === "protect" && job.key.endsWith(":protect") && !/slug|frost/.test(text)) keys = ["net"];
+  else if (job.kind === "care") {  // the one the job mentions first
+    const found = [["water", /\bwater/], ["feed", /\bfeed/], ["weed", /\bweed/], ["thin", /\bthin\b/], ["mulch", /\bmulch/], ["net", /\bnet\b|netting/]]
+      .map(([k, re]) => [k, text.search(re)]).filter(([, at]) => at >= 0).sort((a, b) => a[1] - b[1]);
+    keys = found.length ? [found[0][0]] : [];
+  } else if (job.kind === "harvest" && p && p.group !== "flower") keys = [PULLED.includes(p.id) ? "pull" : CUT_LEAVES.includes(p.id) ? "cut" : "pick"];
+  else if (job.key.endsWith(":chit")) keys = ["chit"];
+  else if (job.key.endsWith(":cure")) keys = ["store"];
+  else if (job.kind === "seeds") keys = ["seeds"];
+  else if (job.key.endsWith(":winter")) keys = ["winter"];
+  return keys.map((k) => (S.cat.howtos || []).find((h) => h.key === k)).filter(Boolean);
+}
+const howtoPic = (h) => `<a class="howto-pic" href="#/howto?${h.key}"><img src="/static/howto/${h.key}.jpg" alt="" loading="lazy"><span>${esc(h.title)} ›</span></a>`;
+
+function howtoPage() {
+  const want = location.hash.split("?")[1];
+  view.innerHTML = `<h1>🌱 How to</h1><p class="muted" style="margin-top:-4px">The basic gardening jobs, one picture each.</p>
+    ${S.cat.howtos.map((h) => `<article class="card howto" id="howto-${h.key}"><img src="/static/howto/${h.key}.jpg" alt="" loading="lazy">
+      <h2>${esc(h.title)}</h2><p class="small muted">You need: ${esc(h.need)}.</p><ol class="steps">${h.steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
+      <p class="small"><b>Why:</b> ${esc(h.why)}</p><p class="small"><b>Check:</b> ${esc(h.check)}</p></article>`).join("")}`;
+  if (want) document.getElementById("howto-" + want)?.scrollIntoView();
+}
+
 function jobCard(job, opts = {}) {
   const p = job.plant_id ? plant(job.plant_id) : null;  // winter jobs for the whole garden have no plant or crop
   const c = job.crop_id ? crop(job.crop_id) : null;
@@ -880,6 +913,7 @@ function jobCard(job, opts = {}) {
     extra = `<div class="row" style="margin-top:8px"><button class="btn small" data-replan="${job.crop_id}">📅 Plan it for next time</button>
       <button class="btn small ghost" data-tick="${esc(job.key)}">I did it anyway</button></div>`;
   }
+  const howtos = howtosForJob(job);
   const bj = !done && S.cat.build && buildForJob(job);
   if (bj) extra += `<div style="margin-top:8px">${buildChip(bj, bj.id === "cold_frame" ? "Build a cold frame to harden them off" : "How to build it")}</div>`;
   const row = c ? rowLabel(c) : "";
@@ -890,7 +924,7 @@ function jobCard(job, opts = {}) {
       <div class="job-title">${esc(job.title)}</div>
       ${opts.noDrop || !c ? "" : `<button class="job-x" data-dropcrop="${c.id}" aria-label="Remove ${esc(p.name.toLowerCase())} from my plan" title="Not growing this? Remove it">✕</button>`}
       <div class="job-when ${hot ? "hot" : ""}">${job.emoji} ${whenText(job)}${where}</div>
-      ${job.steps.length ? `<details class="how" data-key="${esc(job.key)}" ${opts.open ? "open" : ""}><summary>Show me how</summary><ol class="steps">${job.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol></details>` : ""}
+      ${job.steps.length || howtos.length ? `<details class="how" data-key="${esc(job.key)}" ${opts.open ? "open" : ""}><summary>Show me how</summary>${howtos.map(howtoPic).join("")}<ol class="steps">${job.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol></details>` : ""}
       ${extra}
     </div>
     ${canTick && job.status !== "missed" ? `<button class="tick ${done ? "done" : ""}" data-tick="${esc(job.key)}" ${done ? 'data-undo="1"' : ""} aria-label="${done ? "Undo" : tickLabel}" title="${done ? "Undo" : tickLabel}">${done ? "✓" : ""}</button>` : ""}
@@ -4078,6 +4112,7 @@ function buildPage() {
   const card = (b, extra = "") => `<a class="build-card" href="#/build?${b.id}"><span class="build-thumb">${buildArt(b.id, b.steps.length, true)}</span>
     <span class="build-t"><b>${esc(b.name)}</b><span class="small muted">${b.level} · ${esc(b.time)} · ${buildCost(b)}</span>${extra}</span></a>`;
   view.innerHTML = `<h1>🔨 Build It</h1><p class="muted" style="margin-top:-4px">Supports, covers and a cold frame - what to buy, what it costs, and how to build it, step by step.</p>
+    <a class="btn small" href="#/howto">🌱 How to: sowing, watering, weeding and more</a>
     ${need.length ? `<div class="section-title"><h2>For what you're growing</h2></div><div class="build-grid">${need.map(({ b, mine, by }) => card(b,
       `<span class="small build-for">${[...new Set(mine.map((c) => plant(c.plant_id).emoji))].join(" ")} ${by ? (by <= today() ? "· build it now" : "· build by " + fmt(localIso(by))) : ""}</span>`)).join("")}</div>` : ""}
     ${S.cat.build.sections.map((sec) => `<div class="section-title"><h2>${esc(sec.name)}</h2></div>

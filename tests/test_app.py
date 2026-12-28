@@ -1440,3 +1440,13 @@ def test_sized_build_guides_follow_their_sizes(client):
     w = client.get("/api/builds/bean_wigwam", params={"canes": 8, "length": 2400, "circle": 1000}).json()
     assert "2090mm" in w["facts_list"][0][1]  # 2.4m canes, 25cm in the ground, in a 1m circle
     assert client.get("/api/builds/no_such_build").status_code == 404
+
+
+def test_every_how_to_has_words_and_a_picture(client):
+    import os
+    _join(client)
+    hs = client.get("/api/plants").json()["howtos"]
+    assert len({h["key"] for h in hs}) == len(hs) == 18
+    for h in hs:
+        assert h["title"] and h["need"] and h["steps"] and h["why"] and h["check"]
+        assert os.path.exists(f"static/howto/{h['key']}.jpg"), h["key"]
