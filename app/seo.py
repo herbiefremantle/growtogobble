@@ -20,7 +20,7 @@ import os
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 
-from . import builds, shops
+from . import builds, howtos, shops
 from . import plants as catalogue
 
 router = APIRouter()
@@ -126,6 +126,9 @@ h3 { font-size:1.05rem; margin:1.2em 0 .2em; }
 .grid a { display:block; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; text-decoration:none; }
 .muted { color:var(--muted); font-size:.9rem; }
 img.photo { width:100%; max-height:380px; object-fit:cover; border-radius:16px; }
+img.pic, svg.plan { display:block; width:100%; max-width:560px; height:auto; border-radius:14px; margin:8px 0; }
+svg.plan { background:#fff; color:#1d2a1f; }
+ol.howsteps > li { margin-bottom:26px; }
 table { border-collapse:collapse; width:100%; font-size:.95rem; }
 td, th { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
 .cta { background:var(--soft); border-radius:16px; padding:20px; margin:32px 0; text-align:center; }
@@ -174,7 +177,7 @@ def layout(title, description, path, body, ld=None, image=None, robots="index,fo
 <body>
 <header class="top"><div class="in">
 <a class="brand" href="/">%(name)s</a>
-<nav><a href="/grow">Plants</a><a href="/build">Build it</a><a href="/sow/%(month)s">What to sow now</a></nav>
+<nav><a href="/grow">Plants</a><a href="/build">Build it</a><a href="/how-to">How to</a><a href="/sow/%(month)s">What to sow now</a></nav>
 <a class="btn" href="/#/join">Start free</a>
 </div></header>
 <main>
@@ -183,7 +186,7 @@ def layout(title, description, path, body, ld=None, image=None, robots="index,fo
     foot = """
 </main>
 <footer class="foot">
-<p><a href="/grow">All plants</a><a href="/build">Build it guides</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/affiliate-disclosure">Affiliate disclosure</a></p>
+<p><a href="/grow">All plants</a><a href="/build">Build it guides</a><a href="/how-to">How to</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/affiliate-disclosure">Affiliate disclosure</a></p>
 <p>%(name)s - %(tag)s.</p>
 </footer>
 </body></html>
@@ -418,6 +421,27 @@ def fruit_page(f):
 
 # ---- Build It guides ----------------------------------------------------------------------------------
 
+def _step_pic(b, st):
+    """The step's picture (or the drawing worked out from its size), and where the picture lives."""
+    img = st.get("img")
+    if not img:
+        return st.get("svg") or "", None
+    src = "/static/builds/%s.jpg" % (img[3:] if img.startswith("../") else "%s/%s" % (b["id"], img))
+    return '<img class="pic" src="%s" alt="%s" loading="lazy">' % (e(src), e(_clean(st.get("title") or b["name"]))), src
+
+
+def _build_steps(b):
+    out = []
+    for st in b["steps"]:
+        bits = ["<h3>%s</h3>" % e(_clean(st["title"]))] if st.get("title") else []
+        bits.append(_step_pic(b, st)[0])
+        bits.append(_ul([_clean(x) for x in st["bullets"]]) if st.get("bullets") else "<p>%s</p>" % e(_clean(st["text"])))
+        if st.get("check"):
+            bits.append("<p><b>Check:</b> %s</p>" % e(_clean(st["check"])))
+        out.append("<li>%s</li>" % "".join(bits))
+    return '<ol class="howsteps">%s</ol>' % "".join(out)
+
+
 def build_page(b):
     name, path = b["name"], "/build/" + slug(b["id"])
     desc = "How to build a %s: materials list with UK prices, tools, and %d clear steps. %s" % (name.lower(), len(b["steps"]), _clean(b["why"]))
@@ -425,6 +449,9 @@ def build_page(b):
             '<p class="lead">%s</p>' % e(_clean(b["why"])),
             '<ul class="facts"><li><b>Difficulty</b>%s</li><li><b>Time</b>%s</li>%s<li><b>Rough cost</b>about &pound;%.0f</li></ul>'
             % (e(b["level"]), e(b["time"]), '<li><b>Size</b>%s</li>' % e(b["size"]) if b.get("size") else "", b["total"])]
+    hero = "/static/builds/%s/hero.jpg" % b["id"] if b.get("hero") else None
+    if hero:
+        body.append('<img class="pic" src="%s" alt="%s">' % (e(hero), e("A finished " + name.lower())))
     rows = []
     for m in b["materials"]:
         opts = m.get("choose") or [m]
@@ -437,7 +464,7 @@ def build_page(b):
                 '<p class="muted">Prices are rough guides. Shop links are affiliate links: we may earn a small commission at no extra '
                 'cost to you (<a href="/affiliate-disclosure">more</a>).</p>' % "".join(rows))
     body.append("<h2>Tools</h2>%s" % _ul(b["tools"]))
-    body.append("<h2>Step by step</h2>%s" % _ol([_clean(s["text"]) for s in b["steps"]]))
+    body.append("<h2>Step by step</h2>%s" % _build_steps(b))
     if b.get("tips"):
         body.append("<h2>Tips</h2>%s" % _ul([_clean(t) for t in b["tips"]]))
     if b.get("ready_made"):
@@ -451,8 +478,47 @@ def build_page(b):
            "inLanguage": "en-GB",
            "tool": [{"@type": "HowToTool", "name": t} for t in b["tools"]],
            "supply": [{"@type": "HowToSupply", "name": (m["choose"][0]["name"] if m.get("choose") else m["name"])} for m in b["materials"] if not m.get("optional")],
-           "step": [{"@type": "HowToStep", "position": i, "text": _clean(s["text"])} for i, s in enumerate(b["steps"], 1)]}]
-    return layout("How to build a %s: materials, cost & steps" % name.lower(), desc, path, "\n".join(body), ld)
+           "step": [{"@type": "HowToStep", "position": i, "text": _clean(st["text"])}
+                    | ({"image": site() + _step_pic(b, st)[1]} if st.get("img") else {}) for i, st in enumerate(b["steps"], 1)]}
+          | ({"image": site() + hero} if hero else {})]
+    return layout("How to build a %s: materials, cost & steps" % name.lower(), desc, path, "\n".join(body), ld,
+                  image=site() + hero if hero else None)
+
+
+# ---- how-to pages -------------------------------------------------------------------------------------
+
+def _howto(s):
+    for h in howtos.payload():
+        if slug(h["key"]) == s:
+            return h
+    raise HTTPException(404, "No such how-to")
+
+
+def howto_page(h):
+    path, image = "/how-to/" + slug(h["key"]), "/static/howto/%s.jpg" % h["key"]
+    desc = "%s, step by step for beginners. You need %s. %s" % (h["title"], h["need"], h["why"])
+    others = "".join('<li><a href="/how-to/%s">%s</a></li>' % (slug(o["key"]), e(o["title"])) for o in howtos.payload() if o is not h)
+    body = [_crumbs(("How to", "/how-to"), (h["title"], None)), "<h1>%s</h1>" % e(h["title"]),
+            '<p class="lead">You need %s.</p>' % e(h["need"]),
+            '<img class="pic" src="%s" alt="%s" width="1000" height="746">' % (image, e(h["title"])),
+            "<h2>Step by step</h2>", _ol(h["steps"]), "<p><b>Why:</b> %s</p><p><b>Check:</b> %s</p>" % (e(h["why"]), e(h["check"])),
+            _cta(), '<h2>More how-tos</h2><ul class="grid">%s</ul>' % others]
+    ld = [_crumb_ld(("How to", "/how-to"), (h["title"], None)),
+          {"@context": "https://schema.org", "@type": "HowTo", "name": h["title"], "description": desc, "inLanguage": "en-GB",
+           "image": site() + image,
+           "step": [{"@type": "HowToStep", "position": i, "text": t} for i, t in enumerate(h["steps"], 1)]}]
+    return layout("%s: a beginner's guide" % h["title"], desc, path, "\n".join(body), ld, image=site() + image)
+
+
+def howto_index():
+    items = "".join('<li><a href="/how-to/%s"><img class="pic" src="/static/howto/%s.jpg" alt="" loading="lazy">%s</a></li>'
+                    % (slug(h["key"]), h["key"], e(h["title"])) for h in howtos.payload())
+    body = [_crumbs(("How to", None)), "<h1>How to: basic gardening jobs</h1>",
+            '<p class="lead">Sowing, planting, watering, weeding and harvesting, one picture and a few short steps each.</p>',
+            '<ul class="grid">%s</ul>' % items, _cta()]
+    return layout("Basic gardening how-tos for beginners", "Simple picture guides to sowing, planting out, watering, weeding, "
+                  "harvesting and more, for people who have never grown anything.", "/how-to", "\n".join(body),
+                  [_crumb_ld(("How to", None))])
 
 
 # ---- index pages --------------------------------------------------------------------------------------
@@ -555,7 +621,7 @@ def home_noscript():
 <li>Plan your garden, beds and pots on a satellite map, and follow Build It guides for raised beds, wigwams and cold frames.</li>
 </ul>
 <p>This app needs JavaScript. You can read the guides without it:</p>
-<p><a href="/grow">All plant guides</a> | <a href="/build">Build it guides</a> | <a href="/sow/%(month)s">What to sow in %(Month)s</a> | <a href="/privacy">Privacy</a> | <a href="/terms">Terms</a></p>
+<p><a href="/grow">All plant guides</a> | <a href="/build">Build it guides</a> | <a href="/how-to">How to</a> | <a href="/sow/%(month)s">What to sow in %(Month)s</a> | <a href="/privacy">Privacy</a> | <a href="/terms">Terms</a></p>
 <p>%(veg)s</p>
 </div></noscript>""" % {"desc": e(DESCRIPTION), "n": len(catalogue.PLANTS) + len(catalogue.FRUIT), "month": _this_month().lower(),
                          "Month": _this_month(),
@@ -593,6 +659,16 @@ def r_build(bid: str):
     return _html(build_page(_build(bid)))
 
 
+@router.get("/how-to")
+def r_howto_index():
+    return _html(howto_index())
+
+
+@router.get("/how-to/{key}")
+def r_howto(key: str):
+    return _html(howto_page(_howto(key)))
+
+
 @router.get("/sow/{month}")
 def r_sow(month: str):
     return _html(sow_page(_month(month)))
@@ -604,6 +680,7 @@ def paths():
     out += ["/fruit/" + slug(f["id"]) for f in catalogue.FRUIT]
     out += ["/build/" + slug(b["id"]) for b in builds.BUILDS]
     out += ["/sow/" + m.lower() for m in MONTHS]
+    out += ["/how-to"] + ["/how-to/" + slug(h["key"]) for h in howtos.payload()]
     return out
 
 
@@ -635,6 +712,7 @@ def llms():
              "step-by-step jobs for growing them in the UK. These public pages hold the same guidance, as plain text.", "",
              "## Main pages", "- [All plant guides](%s/grow): %d plants, herbs, flowers and fruit" % (site(), len(catalogue.PLANTS) + len(catalogue.FRUIT)),
              "- [Build it guides](%s/build): raised beds, wigwams, cold frames, compost bins" % site(),
+             "- [How-to guides](%s/how-to): sowing, planting, watering, weeding, harvesting" % site(),
              "- [What to sow this month](%s/sow/%s)" % (site(), _this_month().lower()),
              "- [Privacy](%s/privacy), [Terms](%s/terms), [Affiliate disclosure](%s/affiliate-disclosure)" % (site(), site(), site()), "",
              "## Vegetables"]

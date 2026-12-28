@@ -1450,3 +1450,16 @@ def test_every_how_to_has_words_and_a_picture(client):
     for h in hs:
         assert h["title"] and h["need"] and h["steps"] and h["why"] and h["check"]
         assert os.path.exists(f"static/howto/{h['key']}.jpg"), h["key"]
+
+
+def test_public_guides_show_their_pictures(client):
+    import os
+    import re
+    from app import seo
+    pages = [p for p in seo.paths() if p.startswith(("/build", "/how-to"))]
+    assert "/how-to/sow-pot" in pages
+    for path in pages:
+        for src in re.findall(r'<img class="pic" src="([^"]+)"', client.get(path).text):
+            assert os.path.exists("." + src), (path, src)
+    assert client.get("/build/water-butt").text.count('<img class="pic"') == 8  # the finished one and seven steps
+    assert client.get("/how-to/nothing").status_code == 404
