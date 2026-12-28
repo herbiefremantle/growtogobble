@@ -1098,7 +1098,7 @@ svg.plot .grp-tag { fill: #fff; font-weight: 800; paint-order: stroke; stroke: r
 
 svg.plan { display: block; width: 100%; max-width: 460px; height: auto; margin: 0 auto; }
 
-.howto-pic { display: block; margin: 8px 0; text-decoration: none; }
-.howto-pic img, .howto img { display: block; width: 100%; max-width: 420px; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; }
-.howto-pic span { font-size: 13px; }
+.howto-in { margin: 8px 0 16px; }
+.howto-in img, .howto img { display: block; width: 100%; max-width: 420px; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; }
+.howto-in > b { display: block; margin-top: 8px; }
 .howto { margin-bottom: 14px; }

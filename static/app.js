@@ -885,7 +885,9 @@ function howtosForJob(job) {
   else if (job.key.endsWith(":winter")) keys = ["winter"];
   return keys.map((k) => (S.cat.howtos || []).find((h) => h.key === k)).filter(Boolean);
 }
-const howtoPic = (h) => `<a class="howto-pic" href="#/howto?${h.key}"><img src="/static/howto/${h.key}.jpg" alt="" loading="lazy"><span>${esc(h.title)} ›</span></a>`;
+const howtoBlock = (h) => `<div class="howto-in"><img src="/static/howto/${h.key}.jpg" alt="" loading="lazy">
+  <b>${esc(h.title)}</b><p class="small muted">You need: ${esc(h.need)}.</p><ol class="steps">${h.steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
+  <p class="small"><b>Why:</b> ${esc(h.why)}</p><p class="small"><b>Check:</b> ${esc(h.check)}</p></div>`;
 
 function howtoPage() {
   const want = location.hash.split("?")[1];
@@ -924,7 +926,7 @@ function jobCard(job, opts = {}) {
       <div class="job-title">${esc(job.title)}</div>
       ${opts.noDrop || !c ? "" : `<button class="job-x" data-dropcrop="${c.id}" aria-label="Remove ${esc(p.name.toLowerCase())} from my plan" title="Not growing this? Remove it">✕</button>`}
       <div class="job-when ${hot ? "hot" : ""}">${job.emoji} ${whenText(job)}${where}</div>
-      ${job.steps.length || howtos.length ? `<details class="how" data-key="${esc(job.key)}" ${opts.open ? "open" : ""}><summary>Show me how</summary>${howtos.map(howtoPic).join("")}<ol class="steps">${job.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol></details>` : ""}
+      ${job.steps.length || howtos.length ? `<details class="how" data-key="${esc(job.key)}" ${opts.open ? "open" : ""}><summary>Show me how</summary>${howtos.map(howtoBlock).join("")}${howtos.length && job.steps.length ? `<b>For this job</b>` : ""}<ol class="steps">${job.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol></details>` : ""}
       ${extra}
     </div>
     ${canTick && job.status !== "missed" ? `<button class="tick ${done ? "done" : ""}" data-tick="${esc(job.key)}" ${done ? 'data-undo="1"' : ""} aria-label="${done ? "Undo" : tickLabel}" title="${done ? "Undo" : tickLabel}">${done ? "✓" : ""}</button>` : ""}
